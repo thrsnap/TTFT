@@ -4,7 +4,6 @@
   font-style: normal;
 }
 
-
 :root {
   --primary: #6366f1;
   --primary-dark: #4f46e5;
@@ -224,4 +223,32 @@ body {
   100% {
     width: 0;
   }
+}
+@import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap');
+.khmer-news {
+  font-family: 'Kantumruy Pro', sans-serif;
+  font-weight: 400;
+  line-height: 1.8;
+  letter-spacing: normal;
+}
+
+.khmer-news h2 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.khmer-news h3 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.khmer-news p {
+  font-weight: 400;
+  line-height: 1.8;
+}
+
+.khmer-news button {
+  font-family: inherit;
 }
