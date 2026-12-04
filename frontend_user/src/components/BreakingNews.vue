@@ -478,16 +478,6 @@ onUnmounted(() => {
 
     </div>
 
-    <!-- AI analysis notice -->
-
-    <p class="mb-4 text-xs leading-relaxed text-gray-500">
-      {{
-        isKhmer
-          ? 'ការវិភាគដោយ AI មិនមែនជាការផ្ទៀងផ្ទាត់ព័ត៌មានដោយឯករាជ្យ ឬការធានាអំពីទិសដៅតម្លៃទេ។'
-          : 'AI-generated market analysis. Not independently verified or a guaranteed price prediction.'
-      }}
-    </p>
-
     <!-- ================================== -->
     <!-- CATEGORY TABS -->
     <!-- ================================== -->
