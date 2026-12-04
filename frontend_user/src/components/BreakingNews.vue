@@ -27,7 +27,6 @@ const error = ref('')
 const activeCategory = ref('all')
 const brokenImages = ref(new Set())
 
-// Initially display only three articles.
 const INITIAL_LIMIT = 3
 const expanded = ref(false)
 
@@ -142,8 +141,6 @@ function toggleReadMore() {
 
 function selectCategory(category) {
   activeCategory.value = category
-
-  // Reset to three articles.
   expanded.value = false
 }
 
@@ -417,9 +414,11 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section :class="{ 'khmer-news': isKhmer }"
+  <section
+    :class="{ 'khmer-news': isKhmer }"
     class="rounded-2xl border border-gray-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900 sm:p-5"
   >
+
     <!-- ================================== -->
     <!-- HEADER -->
     <!-- ================================== -->
@@ -651,9 +650,19 @@ onUnmounted(() => {
               stroke-width="1.5"
             >
 
-              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <rect
+                x="3"
+                y="3"
+                width="18"
+                height="18"
+                rx="2"
+              />
 
-              <circle cx="8.5" cy="8.5" r="1.5" />
+              <circle
+                cx="8.5"
+                cy="8.5"
+                r="1.5"
+              />
 
               <path d="m21 15-5-5L5 21" />
 
@@ -739,17 +748,6 @@ onUnmounted(() => {
               {{ article.source }}
             </span>
 
-            <span
-              v-if="article.verified !== true"
-              class="text-gray-500"
-            >
-              · {{
-                isKhmer
-                  ? 'ការវិភាគ AI'
-                  : 'AI assessment'
-              }}
-            </span>
-
           </div>
 
         </div>
@@ -759,7 +757,7 @@ onUnmounted(() => {
     </div>
 
     <!-- ================================== -->
-    <!-- READ MORE / SHOW LESS BUTTON -->
+    <!-- READ MORE / SHOW LESS -->
     <!-- ================================== -->
 
     <div
