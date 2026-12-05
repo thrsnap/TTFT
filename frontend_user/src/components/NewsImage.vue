@@ -25,7 +25,7 @@ const props = defineProps({
 })
 
 // ==========================================
-// FALLBACK IMAGES
+// CATEGORY CONFIGURATION
 // ==========================================
 
 const CATEGORY_IMAGES = {
@@ -39,22 +39,90 @@ const CATEGORY_IMAGES = {
   cybersecurity: '/images/news/cybersecurity.svg',
 }
 
-const currentSrc = ref('')
-const failed = ref(false)
-const loaded = ref(false)
+const CATEGORY_STYLES = {
+  gold: {
+    label: 'XAU',
+    color: '#fbbf24',
+  },
 
-const fallbackImage = computed(() => {
+  crypto: {
+    label: 'BTC',
+    color: '#f59e0b',
+  },
+
+  forex: {
+    label: 'FX',
+    color: '#38bdf8',
+  },
+
+  economy: {
+    label: 'ECO',
+    color: '#34d399',
+  },
+
+  world: {
+    label: 'WORLD',
+    color: '#60a5fa',
+  },
+
+  technology: {
+    label: 'TECH',
+    color: '#818cf8',
+  },
+
+  geopolitics: {
+    label: 'GEO',
+    color: '#f87171',
+  },
+
+  cybersecurity: {
+    label: 'CYBER',
+    color: '#2dd4bf',
+  },
+}
+
+// ==========================================
+// IMAGE STATE
+// ==========================================
+
+const currentSrc = ref('')
+const loaded = ref(false)
+const failed = ref(false)
+
+const imageKey = ref(0)
+
+const imageStage = ref('original')
+
+const retryCount = ref(0)
+
+const MAX_RETRIES = 1
+
+// ==========================================
+// NORMALIZE CATEGORY
+// ==========================================
+
+const normalizedCategory = computed(() => {
   const category = String(
     props.category || 'world'
-  ).toLowerCase()
+  )
+    .trim()
+    .toLowerCase()
 
   return Object.hasOwn(
     CATEGORY_IMAGES,
     category
   )
-    ? CATEGORY_IMAGES[category]
-    : CATEGORY_IMAGES.world
+    ? category
+    : 'world'
 })
+
+const categoryStyle = computed(() =>
+  CATEGORY_STYLES[normalizedCategory.value]
+)
+
+const fallbackImage = computed(() =>
+  CATEGORY_IMAGES[normalizedCategory.value]
+)
 
 // ==========================================
 // VALIDATE IMAGE URL
@@ -71,7 +139,8 @@ function safeImageUrl(value) {
   const source = value.trim()
 
   if (
-    Object.values(CATEGORY_IMAGES).includes(source)
+    Object.values(CATEGORY_IMAGES)
+      .includes(source)
   ) {
     return source
   }
@@ -95,26 +164,60 @@ function safeImageUrl(value) {
 }
 
 // ==========================================
-// PRIORITIZE PUBLISHER IMAGE
+// SELECT IMAGE SOURCE
+// ==========================================
+
+function selectImage(source, stage) {
+  loaded.value = false
+  failed.value = false
+
+  imageStage.value = stage
+
+  currentSrc.value = source
+
+  imageKey.value++
+}
+
+// ==========================================
+// INITIALIZE IMAGE
 // ==========================================
 
 function initializeImage() {
-  failed.value = false
-  loaded.value = false
+  retryCount.value = 0
 
   const originalImage = safeImageUrl(
     props.src
   )
 
-  currentSrc.value =
-    originalImage ||
-    fallbackImage.value
+  const isCategoryImage =
+    Object.values(CATEGORY_IMAGES)
+      .includes(originalImage)
+
+  if (
+    originalImage &&
+    !isCategoryImage
+  ) {
+    selectImage(
+      originalImage,
+      'original'
+    )
+
+  } else {
+    selectImage(
+      fallbackImage.value,
+      'fallback'
+    )
+  }
 
   if (import.meta.env.DEV) {
     console.log('[NewsImage] Initialized', {
       received: props.src,
+
       selected: currentSrc.value,
-      category: props.category,
+
+      category: normalizedCategory.value,
+
+      stage: imageStage.value,
     })
   }
 }
@@ -133,46 +236,90 @@ watch(
 )
 
 // ==========================================
-// IMAGE LOADED
+// IMAGE LOADED SUCCESSFULLY
 // ==========================================
 
 function handleLoad(event) {
+  if (
+    event.target.naturalWidth <= 0
+  ) {
+    handleError(event)
+
+    return
+  }
+
   loaded.value = true
+  failed.value = false
 
   if (import.meta.env.DEV) {
     console.log('[NewsImage] Loaded', {
       image: event.target.currentSrc,
+
       width: event.target.naturalWidth,
+
       height: event.target.naturalHeight,
+
+      stage: imageStage.value,
     })
   }
 }
 
 // ==========================================
-// IMAGE ERROR
+// IMAGE ERROR HANDLING
 // ==========================================
 
 function handleError(event) {
   loaded.value = false
 
-  if (import.meta.env.DEV) {
-    console.warn('[NewsImage] Load failed', {
-      original: props.src,
-      failedUrl: event.target.currentSrc,
-      fallback: fallbackImage.value,
-    })
-  }
+  console.warn('[NewsImage] Load failed', {
+    original: props.src,
 
-  // Use fallback only if publisher image fails.
+    failedUrl:
+      event?.target?.currentSrc ||
+      currentSrc.value,
+
+    category: normalizedCategory.value,
+
+    stage: imageStage.value,
+
+    retryCount: retryCount.value,
+  })
+
+  // Retry the original image once.
+  // Keep the original URL unchanged.
 
   if (
-    currentSrc.value !== fallbackImage.value
+    imageStage.value === 'original' &&
+    retryCount.value < MAX_RETRIES
   ) {
-    currentSrc.value = fallbackImage.value
+    retryCount.value++
+
+    imageKey.value++
+
     return
   }
 
+  // Use the category SVG when
+  // the publisher image cannot load.
+
+  if (imageStage.value === 'original') {
+    selectImage(
+      fallbackImage.value,
+      'fallback'
+    )
+
+    return
+  }
+
+  // If the SVG asset also fails,
+  // display the embedded category design.
+  // No additional network request required.
+
+  imageStage.value = 'embedded'
+
   failed.value = true
+
+  currentSrc.value = ''
 }
 </script>
 
@@ -192,63 +339,111 @@ function handleError(event) {
              bg-gray-200 dark:bg-zinc-700"
     />
 
-    <!-- Publisher image or fallback -->
+    <!-- Original publisher or category image -->
 
     <img
       v-if="!failed && currentSrc"
-      :key="currentSrc"
+      :key="imageKey"
       :src="currentSrc"
       :alt="alt"
-      :loading="loading"
+      :loading="
+        imageStage === 'fallback' ||
+        retryCount > 0
+          ? 'eager'
+          : loading
+      "
       decoding="async"
-      class="relative h-full w-full
+      draggable="false"
+      class="relative block h-full w-full
              object-cover transition-opacity
              duration-300"
-      :class="loaded ? 'opacity-100' : 'opacity-0'"
+      :class="
+        loaded
+          ? 'opacity-100'
+          : 'opacity-0'
+      "
       @load="handleLoad"
       @error="handleError"
     />
 
-    <!-- Final fallback -->
+    <!-- Embedded category fallback -->
+    <!-- Works without external image requests -->
 
     <div
       v-else
-      class="flex flex-col items-center
-             justify-center gap-2
-             text-gray-400"
+      class="absolute inset-0 flex
+             h-full w-full flex-col
+             items-center justify-center
+             overflow-hidden bg-slate-950"
+      role="img"
+      :aria-label="
+        `${normalizedCategory} news illustration`
+      "
     >
 
-      <svg
-        class="h-7 w-7"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        aria-hidden="true"
+      <!-- Background grid -->
+
+      <div
+        class="pointer-events-none
+               absolute inset-0 opacity-20"
+        style="
+          background-image:
+            linear-gradient(
+              rgba(255,255,255,0.1) 1px,
+              transparent 1px
+            ),
+            linear-gradient(
+              90deg,
+              rgba(255,255,255,0.1) 1px,
+              transparent 1px
+            );
+          background-size: 24px 24px;
+        "
+      />
+
+      <!-- Decorative circle -->
+
+      <div
+        class="absolute h-20 w-20
+               rounded-full opacity-10"
+        :style="{
+          backgroundColor: categoryStyle.color
+        }"
+      />
+
+      <!-- Category label -->
+
+      <span
+        class="relative text-xl font-bold
+               tracking-wider sm:text-3xl"
+        :style="{
+          color: categoryStyle.color
+        }"
       >
-
-        <rect
-          x="3"
-          y="3"
-          width="18"
-          height="18"
-          rx="2"
-        />
-
-        <circle
-          cx="8.5"
-          cy="8.5"
-          r="1.5"
-        />
-
-        <path d="m21 15-5-5L5 21" />
-
-      </svg>
-
-      <span class="text-xs font-semibold">
-        CMM-FT
+        {{ categoryStyle.label }}
       </span>
 
+      <!-- Branding -->
+
+      <span
+        class="relative mt-2 text-[8px]
+               font-medium tracking-[0.2em]
+               text-slate-400 sm:text-[10px]"
+      >
+        CMM-FT NEWS
+      </span>
+
+      <!-- Category accent -->
+
+      <div
+        class="absolute bottom-0 left-0
+               h-[3px] w-full"
+        :style="{
+          backgroundColor: categoryStyle.color
+        }"
+      />
+
     </div>
+
   </div>
 </template>
