@@ -1,8 +1,12 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import {
+  createRouter,
+  createWebHistory,
+} from 'vue-router'
 
 import HomeViews from '../views/HomeViews.vue'
 import NewsViews from '../views/NewsViews.vue'
 import AcademyViews from '../views/AcademyViews.vue'
+import CalendarViews from '../views/CalendarViews.vue'
 import AnalysisViews from '../views/AnalysisViews.vue'
 import SupportViews from '../views/SupportViews.vue'
 import AboutViews from '../views/AboutViews.vue'
@@ -29,15 +33,14 @@ import CourseLessons from '../views/CourseLessons.vue'
 import { useAuthStore } from '../store/user/authStore.js'
 
 const pages = [
+  // ==========================================
+  // PUBLIC PAGES
+  // ==========================================
+
   {
     path: '',
     name: 'home',
     component: HomeViews,
-  },
-  {
-    path: '/news/:category(crypto|economy|markets|insider|forex)?',
-    name: 'news',
-    component: NewsViews,
   },
   {
     path: '/academy',
@@ -45,10 +48,30 @@ const pages = [
     component: AcademyViews,
   },
   {
+    path: '/news/:category(crypto|economy|markets|insider|forex)?',
+    name: 'news',
+    component: NewsViews,
+  },
+  {
+    path: '/calendar',
+    name: 'calendar',
+    component: CalendarViews,
+  },
+  {
     path: '/signal',
     name: 'signal',
     component: SignalViews,
   },
+  {
+    path: '/getsupport',
+    name: 'support',
+    component: SupportViews,
+  },
+
+  // ==========================================
+  // ANALYSIS (HIDDEN FROM NAVBAR)
+  // ==========================================
+
   {
     path: '/analysis',
     name: 'analysis',
@@ -59,15 +82,15 @@ const pages = [
     name: 'analysis-category',
     component: AnalysisViews,
   },
+
+  // ==========================================
+  // OTHER PAGES
+  // ==========================================
+
   {
     path: '/collaborate/:broker?',
     name: 'collaborate',
     component: CollaborateViews,
-  },
-  {
-    path: '/getsupport',
-    name: 'support',
-    component: SupportViews,
   },
   {
     path: '/about',
@@ -79,6 +102,11 @@ const pages = [
     name: 'disclaimer',
     component: DisclaimerViews,
   },
+
+  // ==========================================
+  // AUTHENTICATION
+  // ==========================================
+
   {
     path: '/login',
     name: 'login',
@@ -97,22 +125,6 @@ const pages = [
     component: ForgotPasswordViews,
   },
   {
-    path: '/trader-post',
-    name: 'trader-post',
-    component: TraderPostViews,
-    meta: { requiresAuth: true },
-  },
-  {
-    path: '/journal',
-    name: 'journal',
-    redirect: (to) => ({
-      name: 'trader-post',
-      params: to.params.lang === 'km' ? { lang: 'km' } : {},
-      query: to.query,
-      hash: to.hash,
-    }),
-  },
-  {
     path: '/reset-password',
     name: 'reset-password',
     component: ForgotPasswordViews,
@@ -121,47 +133,99 @@ const pages = [
   {
     path: '/verify-email',
     name: 'verify-email',
-    component: () => import('../views/VeryfyEmailViews.vue'),
+    component: () =>
+      import('../views/VeryfyEmailViews.vue'),
   },
 
-  // Redirect old profile links into the dashboard.
+  // ==========================================
+  // TRADER POST
+  // ==========================================
+
   {
-    path: '/profile',
+    path: '/trader-post',
+    name: 'trader-post',
+    component: TraderPostViews,
+    meta: {
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/journal',
+    name: 'journal',
     redirect: (to) => ({
-      name: 'profile',
-      params: to.params.lang === 'km' ? { lang: 'km' } : {},
+      name: 'trader-post',
+
+      params:
+        to.params.lang === 'km'
+          ? { lang: 'km' }
+          : {},
+
       query: to.query,
       hash: to.hash,
     }),
   },
 
+  // ==========================================
+  // OLD PROFILE REDIRECT
+  // ==========================================
+
+  {
+    path: '/profile',
+    redirect: (to) => ({
+      name: 'profile',
+
+      params:
+        to.params.lang === 'km'
+          ? { lang: 'km' }
+          : {},
+
+      query: to.query,
+      hash: to.hash,
+    }),
+  },
+
+  // ==========================================
+  // PAYMENTS AND COURSES
+  // ==========================================
+
   {
     path: '/payment',
     name: 'payment',
     component: PaymentViews,
-    meta: { requiresAuth: true },
+    meta: {
+      requiresAuth: true,
+    },
   },
   {
     path: '/payment/course/:courseId',
     name: 'course-payment',
     component: CoursePayment,
-    meta: { requiresAuth: true },
+    meta: {
+      requiresAuth: true,
+    },
   },
   {
     path: '/academy/course/:courseId/lessons',
     name: 'course-lessons',
     component: CourseLessons,
-    meta: { requiresAuth: true },
+    meta: {
+      requiresAuth: true,
+    },
   },
 
-  // Dashboard pages.
+  // ==========================================
+  // USER DASHBOARD
+  // ==========================================
+
   {
     path: '/dashboard',
     component: DashboardLayout,
+
     meta: {
       requiresAuth: true,
       hidePublicLayout: true,
     },
+
     children: [
       {
         path: '',
@@ -202,33 +266,56 @@ const pages = [
   },
 ]
 
-// Add the optional Khmer prefix once.
-// Dashboard children inherit it from their parent.
+// ==========================================
+// LOCALIZED ROUTES
+// ==========================================
+
+// English: /calendar
+// Khmer: /km/calendar
+
 const routes = pages.map((page) => ({
   ...page,
   path: `/:lang(km)?${page.path}`,
 }))
 
+// ==========================================
+// CREATE ROUTER
+// ==========================================
+
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(
+    import.meta.env.BASE_URL
+  ),
+
   routes,
 
   scrollBehavior() {
-    return { top: 0 }
+    return {
+      top: 0,
+    }
   },
 })
 
+// ==========================================
+// AUTHENTICATION GUARD
+// ==========================================
+
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
-  const requiresAuth = Boolean(to.meta.requiresAuth)
+
+  const requiresAuth = Boolean(
+    to.meta.requiresAuth
+  )
 
   try {
-    // Reuse the signed-in user already held in the auth store.
     if (!auth.isAuthenticated) {
       await auth.restoreSession(requiresAuth)
     }
   } catch (error) {
-    console.error('Session check failed:', error)
+    console.error(
+      'Session check failed:',
+      error
+    )
 
     if (requiresAuth) {
       return false
@@ -237,10 +324,18 @@ router.beforeEach(async (to) => {
     return
   }
 
-  if (requiresAuth && !auth.isAuthenticated) {
+  if (
+    requiresAuth &&
+    !auth.isAuthenticated
+  ) {
     return {
       name: 'login',
-      params: to.params.lang === 'km' ? { lang: 'km' } : {},
+
+      params:
+        to.params.lang === 'km'
+          ? { lang: 'km' }
+          : {},
+
       query: {
         redirect: to.fullPath,
       },

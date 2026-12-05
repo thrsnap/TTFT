@@ -1,4 +1,3 @@
-
 <script setup>
 import {
   computed,
@@ -7,7 +6,6 @@ import {
   watch,
 } from 'vue'
 
-import impactnews from '../components/impactnew.vue'
 import LoadingImage from '../components/LoadingImage.vue'
 import YouTubeLiveBanner from '../components/YouTubeLiveBanner.vue'
 import BreakingNews from '../components/BreakingNews.vue'
@@ -215,12 +213,13 @@ function closeOnBackdrop(event) {
 </script>
 
 <template>
-  <!-- YouTube Live Banner -->
-
   <YouTubeLiveBanner />
 
   <main
-    class="min-h-screen bg-(--page-bg) px-3 py-6 text-(--text-color) transition-colors duration-300 sm:px-6 sm:py-10"
+    class="min-h-screen bg-(--page-bg)
+      px-3 py-6 text-(--text-color)
+      transition-colors duration-300
+      sm:px-6 sm:py-10"
   >
 
     <!-- ================================== -->
@@ -236,19 +235,23 @@ function closeOnBackdrop(event) {
       <!-- Page header -->
 
       <header
-        class="mb-6 flex flex-wrap items-start justify-between gap-4 sm:mb-8"
+        class="mb-6 flex flex-wrap
+          items-start justify-between
+          gap-4 sm:mb-8"
       >
 
         <div class="min-w-0">
 
           <h1
-            class="news-page-title text-2xl font-bold sm:text-4xl"
+            class="news-page-title
+              text-2xl font-bold sm:text-4xl"
           >
             News
           </h1>
 
           <p
-            class="mt-2 text-sm leading-relaxed text-(--muted-color)"
+            class="mt-2 text-sm leading-relaxed
+              text-(--muted-color)"
           >
             {{
               isKhmer
@@ -262,7 +265,9 @@ function closeOnBackdrop(event) {
         <!-- Language switch -->
 
         <div
-          class="flex shrink-0 gap-1 rounded-xl border border-(--border-color) bg-(--surface-bg) p-1"
+          class="flex shrink-0 gap-1
+            rounded-xl border border-(--border-color)
+            bg-(--surface-bg) p-1"
           :aria-label="isKhmer ? 'ភាសាព័ត៌មាន' : 'News language'"
         >
 
@@ -274,7 +279,10 @@ function closeOnBackdrop(event) {
             :key="option.value"
             type="button"
             :aria-pressed="lang === option.value"
-            class="rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-indigo-500"
+            class="rounded-lg px-3 py-2
+              text-sm font-semibold
+              focus-visible:outline-2
+              focus-visible:outline-indigo-500"
             :class="[
               lang === option.value
                 ? 'bg-indigo-600 text-white'
@@ -294,15 +302,19 @@ function closeOnBackdrop(event) {
       </header>
 
       <!-- ================================== -->
-      <!-- BREAKING NEWS AND LATEST ARTICLES -->
+      <!-- NEWS SECTIONS -->
       <!-- ================================== -->
 
       <div class="space-y-6">
+
+        <!-- Breaking News -->
 
         <BreakingNews
           :lang="lang"
           @select="openArticle"
         />
+
+        <!-- Latest Articles -->
 
         <LatestArticles
           :lang="lang"
@@ -321,7 +333,13 @@ function closeOnBackdrop(event) {
       ref="articleDialog"
       aria-labelledby="article-title"
       :class="{ 'khmer-article-dialog': isKhmer }"
-      class="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-3xl overflow-y-auto rounded-2xl border border-(--border-color) bg-(--surface-bg) p-0 text-(--text-color) shadow-2xl backdrop:bg-black/80"
+      class="fixed inset-0 m-auto
+        max-h-[85dvh] w-[calc(100%_-_2rem)]
+        max-w-3xl overflow-y-auto
+        rounded-2xl border border-(--border-color)
+        bg-(--surface-bg) p-0
+        text-(--text-color) shadow-2xl
+        backdrop:bg-black/80"
       @click="closeOnBackdrop"
       @close="selectedArticle = null"
     >
@@ -334,12 +352,13 @@ function closeOnBackdrop(event) {
         <!-- Dialog header -->
 
         <div
-          class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-(--border-color) bg-(--surface-bg) p-4 sm:px-6"
+          class="sticky top-0 z-10 flex
+            items-center justify-between gap-3
+            border-b border-(--border-color)
+            bg-(--surface-bg) p-4 sm:px-6"
         >
 
-          <span
-            class="font-semibold text-indigo-500"
-          >
+          <span class="font-semibold text-indigo-500">
             {{
               isKhmer
                 ? 'សេចក្តីសង្ខេបព័ត៌មាន'
@@ -350,7 +369,9 @@ function closeOnBackdrop(event) {
           <button
             type="button"
             autofocus
-            class="rounded-lg bg-(--input-bg) px-3 py-2 text-sm font-medium hover:bg-(--hover-bg)"
+            class="rounded-lg bg-(--input-bg)
+              px-3 py-2 text-sm font-medium
+              hover:bg-(--hover-bg)"
             @click="closeArticle"
           >
             {{
@@ -367,21 +388,22 @@ function closeOnBackdrop(event) {
 
         <div class="space-y-4 p-4 sm:p-8">
 
-          <!-- Publisher and date -->
+          <!-- Publisher and publication date -->
 
-          <p
-            class="text-sm text-(--muted-color)"
-          >
+          <p class="text-sm text-(--muted-color)">
             {{ selectedArticle.source }}
             ·
             {{ formatDate(selectedArticle.publishedAt) }}
           </p>
 
-          <!-- Headline -->
+          <!-- Article headline -->
 
           <h2
             id="article-title"
-            class="article-headline text-xl font-bold leading-relaxed [overflow-wrap:anywhere] sm:text-3xl"
+            class="article-headline text-xl
+              font-bold leading-relaxed
+              [overflow-wrap:anywhere]
+              sm:text-3xl"
           >
             {{ articleTitle }}
           </h2>
@@ -403,7 +425,9 @@ function closeOnBackdrop(event) {
 
           <p
             v-if="articleSummary"
-            class="article-summary whitespace-pre-line break-words leading-8"
+            class="article-summary
+              whitespace-pre-line break-words
+              leading-8"
           >
             {{ articleSummary }}
           </p>
@@ -414,7 +438,8 @@ function closeOnBackdrop(event) {
 
           <section
             v-if="selectedArticle.affectedAssets?.length || articleReason"
-            class="space-y-3 rounded-xl border border-(--border-color) p-4"
+            class="space-y-3 rounded-xl
+              border border-(--border-color) p-4"
           >
 
             <h3 class="font-bold">
@@ -425,14 +450,15 @@ function closeOnBackdrop(event) {
               }}
             </h3>
 
-            <!-- Affected financial assets -->
+            <!-- Affected assets -->
 
             <div class="flex flex-wrap gap-2">
 
               <span
                 v-for="asset in selectedArticle.affectedAssets || []"
                 :key="asset.symbol"
-                class="rounded-md bg-(--input-bg) px-2 py-1 text-sm font-semibold"
+                class="rounded-md bg-(--input-bg)
+                  px-2 py-1 text-sm font-semibold"
                 :class="sentimentClass(asset.sentiment)"
               >
                 {{ asset.symbol }}
@@ -445,16 +471,16 @@ function closeOnBackdrop(event) {
 
             <p
               v-if="articleReason"
-              class="article-reason whitespace-pre-line break-words text-sm leading-7"
+              class="article-reason
+                whitespace-pre-line break-words
+                text-sm leading-7"
             >
               {{ articleReason }}
             </p>
 
-            <!-- AI disclaimer -->
+            <!-- Analysis disclaimer -->
 
-            <p
-              class="text-xs text-(--muted-color)"
-            >
+            <p class="text-xs text-(--muted-color)">
               {{
                 isKhmer
                   ? 'ការវិភាគដោយ AI គឺជាការប៉ាន់ស្មាន មិនមែនជាសញ្ញាជួញដូរដែលបានបញ្ជាក់ទេ។'
@@ -464,14 +490,16 @@ function closeOnBackdrop(event) {
 
           </section>
 
-          <!-- Original news source -->
+          <!-- Original source -->
 
           <a
             v-if="articleLink"
             :href="articleLink"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 text-sm font-semibold text-indigo-500 underline"
+            class="inline-flex items-center gap-2
+              text-sm font-semibold
+              text-indigo-500 underline"
           >
             {{
               isKhmer
@@ -486,12 +514,6 @@ function closeOnBackdrop(event) {
       </div>
 
     </dialog>
-
-    <!-- ================================== -->
-    <!-- ECONOMIC CALENDAR -->
-    <!-- ================================== -->
-
-    <impactnews />
 
   </main>
 </template>
@@ -518,7 +540,7 @@ function closeOnBackdrop(event) {
 }
 
 /* ==========================================
-   KHMER PAGE TYPOGRAPHY
+   KHMER TYPOGRAPHY
 ========================================== */
 
 .khmer-news {
@@ -535,7 +557,7 @@ function closeOnBackdrop(event) {
 }
 
 /* ==========================================
-   ARTICLE DIALOG TYPOGRAPHY
+   ARTICLE DIALOG
 ========================================== */
 
 .khmer-article-dialog {

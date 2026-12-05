@@ -29,7 +29,8 @@
             transition-transform duration-300 group-hover:scale-110
             max-[480px]:h-9 max-[480px]:w-9
             max-[320px]:h-8 max-[320px]:w-8"
-        >
+        />
+
         <span
           class="shrink-0 whitespace-nowrap
             bg-[linear-gradient(135deg,#667eea,#764ba2)]
@@ -42,6 +43,7 @@
           CMM-FT
         </span>
       </RouterLink>
+
       <!-- Desktop navigation -->
       <nav
         aria-label="Main navigation"
@@ -65,9 +67,12 @@
                   :icon="link.icon"
                   class="hidden min-[1536px]:inline-block"
                 />
+
                 {{ navLabel(link) }}
               </RouterLink>
             </li>
+
+            <!-- Backtest Tools -->
             <li v-if="link.to === '/about'">
               <button
                 type="button"
@@ -84,7 +89,11 @@
                     :icon="faChartLine"
                     class="w-3.5 shrink-0"
                   />
-                  <span class="min-w-0 whitespace-normal break-words">{{ backtestText.title }}</span>
+
+                  <span class="min-w-0 whitespace-normal break-words">
+                    {{ backtestText.title }}
+                  </span>
+
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 12 12"
@@ -100,6 +109,7 @@
                     />
                   </svg>
                 </span>
+
                 <span
                   class="rounded-sm border border-amber-400/20
                     bg-amber-400/10 px-1.5 py-0.5 text-[8px]
@@ -112,6 +122,7 @@
           </template>
         </ul>
       </nav>
+
       <!-- Right-side controls -->
       <div
         class="flex shrink-0 items-center gap-2
@@ -133,6 +144,7 @@
         >
           <FontAwesomeIcon :icon="faHouse" />
         </RouterLink>
+
         <!-- Theme -->
         <button
           type="button"
@@ -147,7 +159,8 @@
         >
           <FontAwesomeIcon :icon="isLightMode ? faSun : faMoon" />
         </button>
-        <!-- Language -->
+
+        <!-- Language switch -->
         <div
           role="group"
           aria-label="Select language"
@@ -172,6 +185,7 @@
           >
             EN
           </button>
+
           <button
             type="button"
             @click="switchLanguage('km')"
@@ -190,6 +204,7 @@
             ខ្មែរ
           </button>
         </div>
+
         <!-- Desktop account dropdown -->
         <div
           v-if="!auth.isAuthenticated"
@@ -210,6 +225,7 @@
             <FontAwesomeIcon :icon="faUserPlus" />
             {{ t('nav.joinNow') }}
           </button>
+
           <nav
             v-if="joinOpen"
             id="join-dropdown"
@@ -226,6 +242,7 @@
               <FontAwesomeIcon :icon="faRightToBracket" />
               {{ t('nav.login') }}
             </RouterLink>
+
             <RouterLink
               :to="localizedPath('/register')"
               @click="closeMenus"
@@ -236,7 +253,8 @@
             </RouterLink>
           </nav>
         </div>
-        <!-- Profile menu on desktop and mobile -->
+
+        <!-- Profile menu -->
         <div
           v-if="auth.isAuthenticated"
           class="relative z-[60] shrink-0"
@@ -245,15 +263,15 @@
         >
           <UserMenu />
         </div>
-        <!-- Hamburger -->
-        <!-- Hamburger: guests only -->
-<button
-  v-if="!auth.isAuthenticated"
-  type="button"
-  @click="toggleMenu"
-  :aria-expanded="isMenuOpen"
-  :aria-label="isMenuOpen ? 'Close menu' : 'Open menu'"
-  aria-controls="mobile-navigation"
+
+        <!-- Mobile hamburger -->
+        <button
+          v-if="!auth.isAuthenticated"
+          type="button"
+          @click="toggleMenu"
+          :aria-expanded="isMenuOpen"
+          :aria-label="isMenuOpen ? 'Close menu' : 'Open menu'"
+          aria-controls="mobile-navigation"
           class="flex h-10 w-10 shrink-0 cursor-pointer flex-col
             items-center justify-center gap-1.5 rounded-lg
             bg-white/10 transition-colors hover:bg-white/20
@@ -266,11 +284,13 @@
               transition-transform duration-300 max-[480px]:w-5"
             :class="{ 'translate-y-2 rotate-45': isMenuOpen }"
           ></span>
+
           <span
             class="block h-0.5 w-6 rounded-sm bg-white
               transition-opacity duration-300 max-[480px]:w-5"
             :class="{ 'opacity-0': isMenuOpen }"
           ></span>
+
           <span
             class="block h-0.5 w-6 rounded-sm bg-white
               transition-transform duration-300 max-[480px]:w-5"
@@ -279,6 +299,7 @@
         </button>
       </div>
     </div>
+
     <!-- Mobile navigation -->
     <Transition
       enter-active-class="transition duration-200 ease-out"
@@ -289,8 +310,8 @@
       leave-to-class="-translate-y-2 opacity-0"
     >
       <div
-  v-if="isMenuOpen && !auth.isAuthenticated"
-  id="mobile-navigation"
+        v-if="isMenuOpen && !auth.isAuthenticated"
+        id="mobile-navigation"
         class="absolute left-0 top-full z-50
           max-h-[calc(100dvh-80px)] w-full overflow-y-auto
           overscroll-contain bg-[rgba(30,41,59,0.98)]
@@ -318,9 +339,15 @@
                 max-[320px]:px-2"
               exact-active-class="bg-white/10"
             >
-              <FontAwesomeIcon :icon="link.icon" class="w-5 shrink-0" />
+              <FontAwesomeIcon
+                :icon="link.icon"
+                class="w-5 shrink-0"
+              />
+
               {{ navLabel(link) }}
             </RouterLink>
+
+            <!-- Mobile Backtest Tools -->
             <button
               v-if="link.to === '/about'"
               type="button"
@@ -337,8 +364,12 @@
                 :icon="faChartLine"
                 class="w-5 shrink-0 text-slate-400"
               />
+
               <span class="inline-flex min-w-0 flex-1 items-center gap-1 text-slate-400">
-                <span class="min-w-0 whitespace-normal break-words">{{ backtestText.title }}</span>
+                <span class="min-w-0 whitespace-normal break-words">
+                  {{ backtestText.title }}
+                </span>
+
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 12 12"
@@ -354,6 +385,7 @@
                   />
                 </svg>
               </span>
+
               <span
                 class="ml-auto rounded-sm border border-amber-400/20
                   bg-amber-400/10 px-2 py-1 text-[10px]
@@ -364,6 +396,7 @@
             </button>
           </template>
         </nav>
+
         <!-- Mobile account buttons -->
         <div
           v-if="!auth.isAuthenticated"
@@ -386,6 +419,7 @@
             <FontAwesomeIcon :icon="faRightToBracket" />
             {{ t('nav.login') }}
           </RouterLink>
+
           <RouterLink
             :to="localizedPath('/register')"
             @click="closeMenus"
@@ -404,17 +438,32 @@
     </Transition>
   </header>
 </template>
+
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import {
+  computed,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch,
+} from 'vue'
+
+import {
+  RouterLink,
+  useRoute,
+  useRouter,
+} from 'vue-router'
+
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { useI18n } from 'vue-i18n'
 import UserMenu from './userMenu.vue'
 import { useAuthStore } from '../store/user/authStore.js'
+
 import {
   faHouse,
   faNewspaper,
   faBook,
+  faCalendarDays,
   faCircleUser,
   faMoon,
   faSun,
@@ -423,64 +472,121 @@ import {
   faUserPlus,
   faRightToBracket,
   faHandshake,
-  faMagnifyingGlassChart,
   faBoltLightning,
   faChartLine,
 } from '@fortawesome/free-solid-svg-icons'
+
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+
 const { t, locale: language } = useI18n({
   useScope: 'global',
 })
+
 const backtestText = computed(() => ({
   title: t('nav.backtestTools'),
   status: t('nav.comingSoon'),
 }))
+
 const joinOpen = ref(false)
 const isMenuOpen = ref(false)
 const isLightMode = ref(false)
+
+// ==========================================
+// NAVIGATION ORDER
+// ==========================================
+
 const navLinks = [
-  { to: '/', label: 'nav.home', icon: faHouse },
-  { to: '/news', label: 'nav.news', icon: faNewspaper },
-  { to: '/academy', label: 'nav.academy', icon: faBook },
-  { to: '/signal', label: 'nav.signal', icon: faSquarePollVertical },
   {
-  to: '/trader-post',
-  label: 'nav.trader-post',
-  icon: faBoltLightning,
-},
+    to: '/',
+    label: 'nav.home',
+    icon: faHouse,
+  },
   {
-    to: '/analysis',
-    label: 'nav.analysis',
-    icon: faMagnifyingGlassChart,
+    to: '/academy',
+    label: 'nav.academy',
+    icon: faBook,
+  },
+  {
+    to: '/news',
+    label: 'nav.news',
+    icon: faNewspaper,
+  },
+  {
+    to: '/calendar',
+    label: 'nav.calendar',
+    icon: faCalendarDays,
+  },
+  {
+    to: '/signal',
+    label: 'nav.signal',
+    icon: faSquarePollVertical,
+  },
+  {
+    to: '/trader-post',
+    label: 'nav.trader-post',
+    icon: faBoltLightning,
+  },
+  {
+    to: '/getsupport',
+    label: 'nav.support',
+    icon: faHeadset,
   },
   {
     to: '/collaborate',
     label: 'nav.collaborate',
     icon: faHandshake,
   },
-  { to: '/getsupport', label: 'nav.support', icon: faHeadset },
-  { to: '/about', label: 'nav.about', icon: faCircleUser },
+  {
+    to: '/about',
+    label: 'nav.about',
+    icon: faCircleUser,
+  },
 ]
-// Use the same localized label for desktop and mobile navigation.
+
+// ==========================================
+// NAVIGATION TRANSLATION
+// ==========================================
+
 function navLabel(link) {
+  if (link.to === '/calendar') {
+    return language.value === 'km'
+      ? 'ប្រតិទិន'
+      : 'Calendar'
+  }
+
   if (link.to === '/trader-post') {
-    return language.value === 'km' ? 'បង្ហោះការជួញដូរ' : 'Trader Post'
+    return language.value === 'km'
+      ? 'បង្ហោះការជួញដូរ'
+      : 'Trader Post'
   }
 
   return t(link.label)
 }
 
-// English: /news
-// Khmer: /km/news
+// ==========================================
+// LOCALIZED ROUTES
+// ==========================================
+
 function localizedPath(path) {
-  if (route.params.lang !== 'km') return path
-  return path === '/' ? '/km' : `/km${path}`
+  if (route.params.lang !== 'km') {
+    return path
+  }
+
+  return path === '/'
+    ? '/km'
+    : `/km${path}`
 }
-// Preserve the current page, category, broker, query, and hash.
+
 function switchLanguage(lang) {
-  if (!route.name || !['en', 'km'].includes(lang)) return
+  if (
+    !route.name ||
+    !['en', 'km'].includes(lang)
+  ) {
+    return
+  }
+
   return router.push({
     name: route.name,
     params: {
@@ -491,45 +597,79 @@ function switchLanguage(lang) {
     hash: route.hash,
   })
 }
-// Synchronize translations with the URL, including browser Back/Forward.
+
 watch(
   () => route.params.lang,
   (lang) => {
-    language.value = lang === 'km' ? 'km' : 'en'
-    document.documentElement.lang = language.value
+    language.value =
+      lang === 'km' ? 'km' : 'en'
+
+    document.documentElement.lang =
+      language.value
   },
   { immediate: true },
 )
+
+// ==========================================
+// MENUS
+// ==========================================
+
 function closeMenus() {
   joinOpen.value = false
   isMenuOpen.value = false
 }
+
 function toggleMenu() {
   isMenuOpen.value = !isMenuOpen.value
   joinOpen.value = false
 }
+
+// ==========================================
+// THEME
+// ==========================================
+
 function toggleTheme() {
   isLightMode.value = !isLightMode.value
+
   document.documentElement.classList.toggle(
     'ligh-mode',
     isLightMode.value,
   )
+
   document.body.classList.toggle(
     'ligh-mode',
     isLightMode.value,
   )
 }
+
+// ==========================================
+// LIFECYCLE
+// ==========================================
+
 watch(() => route.fullPath, closeMenus)
 watch(() => auth.isAuthenticated, closeMenus)
+
 let desktopQuery
+
 onMounted(() => {
   isLightMode.value =
     document.documentElement.classList.contains('ligh-mode') ||
     document.body.classList.contains('ligh-mode')
-  desktopQuery = window.matchMedia('(min-width: 1280px)')
-  desktopQuery.addEventListener('change', closeMenus)
+
+  desktopQuery = window.matchMedia(
+    '(min-width: 1280px)'
+  )
+
+  desktopQuery.addEventListener(
+    'change',
+    closeMenus
+  )
 })
+
 onUnmounted(() => {
-  desktopQuery?.removeEventListener('change', closeMenus)
+  desktopQuery?.removeEventListener(
+    'change',
+    closeMenus
+  )
 })
 </script>
