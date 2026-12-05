@@ -21,7 +21,10 @@ import {
 
 import {
   getGeminiUsage,
+  runWithGeminiService,
 } from './gemini.service.js'
+
+const GEMINI_SERVICE = 'breaking-news'
 
 let isRunning = false
 let nextQueryIndex = 0
@@ -153,7 +156,9 @@ function isRecent(article) {
 }
 
 function getTargetAssets(article) {
-  const assets = Array.isArray(article.affectedAssets)
+  const assets = Array.isArray(
+    article.affectedAssets
+  )
     ? article.affectedAssets
     : []
 
@@ -195,18 +200,26 @@ function markAttempted(article) {
 }
 
 // ==========================================
-// GEMINI QUOTA
+// GEMINI SERVICE QUOTA
 // ==========================================
 
 async function canUseGemini() {
-  const usage = await getGeminiUsage()
+  const usage = await getGeminiUsage(
+    GEMINI_SERVICE
+  )
 
-  if (usage.remaining <= 0) {
+  if (
+    usage.remaining <= 0 ||
+    usage.globalRemaining <= 0
+  ) {
     console.log(
       '[Breaking Discovery] Daily Gemini budget reached',
       {
+        service: GEMINI_SERVICE,
         used: usage.used,
         limit: usage.limit,
+        globalUsed: usage.globalUsed,
+        globalLimit: usage.globalLimit,
       }
     )
 
@@ -260,7 +273,8 @@ async function fetchBreakingCandidates() {
         fetchLimit / orderedQueries.length
       ) +
       (
-        index < fetchLimit % orderedQueries.length
+        index <
+        fetchLimit % orderedQueries.length
           ? 1
           : 0
       )
@@ -300,6 +314,7 @@ async function fetchBreakingCandidates() {
   return {
     fetched,
     candidates,
+
     categoryOrder: orderedQueries.map(
       item => item.category
     ),
@@ -458,6 +473,7 @@ async function saveAnalyzedArticles(articles) {
         screening.eligible
 
       // Remove temporary discovery metadata.
+
       const {
         discoveryCategory,
         ...articleToSave
@@ -467,6 +483,7 @@ async function saveAnalyzedArticles(articles) {
         {
           link: article.link,
         },
+
         {
           $setOnInsert: {
             ...articleToSave,
@@ -481,6 +498,7 @@ async function saveAnalyzedArticles(articles) {
               screening.breakingCandidate,
           },
         },
+
         {
           upsert: true,
           runValidators: true,
@@ -507,7 +525,11 @@ async function saveAnalyzedArticles(articles) {
           '[Breaking Discovery] High-impact event:',
           {
             category: article.category,
-            title: article.titleKm || article.title,
+
+            title:
+              article.titleKm ||
+              article.title,
+
             assets: article.affectedAssets,
           }
         )
@@ -591,16 +613,25 @@ async function discoverBreakingNews() {
   }
 
   console.log('[Breaking Discovery] Batch request', {
+    service: GEMINI_SERVICE,
     articles: selected.length,
     geminiRequests: 1,
+
     categories: selected.map(
       article => article.discoveryCategory
     ),
   })
 
   try {
+    // IMPORTANT:
+    // Associate this Gemini request with the
+    // Breaking News service quota.
+
     const analyzedArticles =
-      await analyzeNewsBatch(selected)
+      await runWithGeminiService(
+        GEMINI_SERVICE,
+        () => analyzeNewsBatch(selected)
+      )
 
     for (const article of selected) {
       markAttempted(article)
@@ -742,6 +773,7 @@ export async function updateBreakingNews() {
         {
           articleId: article._id,
         },
+
         {
           $set: {
             priority: getBreakingPriority(article),
@@ -754,6 +786,7 @@ export async function updateBreakingNews() {
             telegramSent: false,
           },
         },
+
         {
           upsert: true,
           runValidators: true,
@@ -773,7 +806,9 @@ export async function updateBreakingNews() {
           {
             category: article.category,
 
-            title: article.titleKm || article.title,
+            title:
+              article.titleKm ||
+              article.title,
 
             assets: getTargetAssets(article),
           }
@@ -781,7 +816,8 @@ export async function updateBreakingNews() {
       }
     }
 
-    // Deactivate expired or no-longer-eligible events.
+    // Deactivate expired or ineligible events.
+
     await BreakingNews.updateMany(
       {
         isActive: true,
@@ -790,6 +826,7 @@ export async function updateBreakingNews() {
           {
             expiresAt: { $lte: now },
           },
+
           {
             articleId: {
               $nin: activeArticleIds,
@@ -797,6 +834,7 @@ export async function updateBreakingNews() {
           },
         ],
       },
+
       {
         $set: {
           isActive: false,
@@ -813,7 +851,10 @@ export async function updateBreakingNews() {
       discovery,
     }
 
-    console.log('[Breaking News] Completed', stats)
+    console.log(
+      '[Breaking News] Completed',
+      stats
+    )
 
     return stats
 

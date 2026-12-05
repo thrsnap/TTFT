@@ -16,7 +16,10 @@ import {
 
 import {
   getGeminiUsage,
+  runWithGeminiService,
 } from './gemini.service.js'
+
+const GEMINI_SERVICE = 'latest-news'
 
 // ==========================================
 // NEWS SEARCH QUERIES
@@ -25,35 +28,58 @@ import {
 const NEWS_QUERIES = [
   {
     category: 'gold',
-    query: '("gold price" OR XAUUSD OR "gold futures" OR "gold market") -tourism -travel -jewelry',
+
+    query:
+      '("gold price" OR XAUUSD OR "gold futures" OR "gold market") -tourism -travel -jewelry',
   },
+
   {
     category: 'crypto',
-    query: '("Bitcoin" OR "Ethereum" OR "cryptocurrency market" OR "crypto regulation")',
+
+    query:
+      '("Bitcoin" OR "Ethereum" OR "cryptocurrency market" OR "crypto regulation")',
   },
+
   {
     category: 'forex',
-    query: '("forex market" OR "US dollar" OR "currency market")',
+
+    query:
+      '("forex market" OR "US dollar" OR "currency market")',
   },
+
   {
     category: 'economy',
-    query: '("Federal Reserve" OR "interest rates" OR "inflation" OR "global economy")',
+
+    query:
+      '("Federal Reserve" OR "interest rates" OR "inflation" OR "global economy")',
   },
+
   {
     category: 'geopolitics',
-    query: '("geopolitical tensions" OR "economic sanctions" OR "global trade")',
+
+    query:
+      '("geopolitical tensions" OR "economic sanctions" OR "global trade")',
   },
+
   {
     category: 'technology',
-    query: '("artificial intelligence" OR "NVIDIA" OR "technology industry")',
+
+    query:
+      '("artificial intelligence" OR "NVIDIA" OR "technology industry")',
   },
+
   {
     category: 'cybersecurity',
-    query: '("cyberattack" OR "data breach" OR "cryptocurrency hack")',
+
+    query:
+      '("cyberattack" OR "data breach" OR "cryptocurrency hack")',
   },
+
   {
     category: 'world',
-    query: '("international news" OR "global economic crisis" OR "international relations")',
+
+    query:
+      '("international news" OR "global economic crisis" OR "international relations")',
   },
 ]
 
@@ -212,18 +238,26 @@ function interleaveArticles(groups) {
 }
 
 // ==========================================
-// CHECK GEMINI QUOTA
+// CHECK GEMINI SERVICE QUOTA
 // ==========================================
 
 async function canUseGemini() {
-  const usage = await getGeminiUsage()
+  const usage = await getGeminiUsage(
+    GEMINI_SERVICE
+  )
 
-  if (usage.remaining <= 0) {
+  if (
+    usage.remaining <= 0 ||
+    usage.globalRemaining <= 0
+  ) {
     console.log(
       '[Latest News] Daily Gemini budget reached',
       {
+        service: GEMINI_SERVICE,
         used: usage.used,
         limit: usage.limit,
+        globalUsed: usage.globalUsed,
+        globalLimit: usage.globalLimit,
       }
     )
 
@@ -268,6 +302,7 @@ async function fetchLatestCandidates() {
     try {
       const articles = await fetchGoogleNews({
         query: item.query,
+
         limit: getPerCategoryLimit(),
       })
 
@@ -284,6 +319,7 @@ async function fetchLatestCandidates() {
         relevantArticles.length
 
       // Reject unsuitable publishers before AI.
+
       const screened = filterNewsCandidates(
         relevantArticles,
         { breakingOnly: false }
@@ -312,6 +348,7 @@ async function fetchLatestCandidates() {
   }
 
   // Preserve category diversity.
+
   const candidates = interleaveArticles(
     articleGroups
   )
@@ -432,6 +469,7 @@ async function saveAnalyzedArticles(articles) {
         {
           link: article.link,
         },
+
         {
           $setOnInsert: {
             ...article,
@@ -446,6 +484,7 @@ async function saveAnalyzedArticles(articles) {
               screening.breakingCandidate,
           },
         },
+
         {
           upsert: true,
         }
@@ -465,6 +504,7 @@ async function saveAnalyzedArticles(articles) {
           '[Latest News] Published:',
           article.titleKm || article.title
         )
+
       } else {
         console.log(
           '[Latest News] Saved as draft:',
@@ -541,7 +581,8 @@ export async function updateLatestNews() {
       '[Latest News] Starting batch update...'
     )
 
-    // Check local daily quota before processing.
+    // Check Latest News and global Gemini quotas.
+
     if (!(await canUseGemini())) {
       return emptyResult
     }
@@ -573,8 +614,8 @@ export async function updateLatestNews() {
       }
     }
 
-    // Recheck quota because Breaking News
-    // may have consumed requests meanwhile.
+    // Recheck quota before requesting Gemini.
+
     if (!(await canUseGemini())) {
       return {
         ...emptyResult,
@@ -586,6 +627,7 @@ export async function updateLatestNews() {
     console.log(
       '[Latest News] Batch request',
       {
+        service: GEMINI_SERVICE,
         articles: selected.length,
         geminiRequests: 1,
       }
@@ -594,9 +636,15 @@ export async function updateLatestNews() {
     let analyzedArticles
 
     try {
-      // One Gemini request for the entire batch.
+      // IMPORTANT:
+      // Associate this Gemini request with the
+      // Latest News service quota.
+
       analyzedArticles =
-        await analyzeNewsBatch(selected)
+        await runWithGeminiService(
+          GEMINI_SERVICE,
+          () => analyzeNewsBatch(selected)
+        )
 
     } catch (error) {
       const isQuotaError =
@@ -613,6 +661,7 @@ export async function updateLatestNews() {
 
       } else {
         // Avoid repeatedly processing failed responses.
+
         for (const article of selected) {
           markAttempted(article)
         }
@@ -634,6 +683,7 @@ export async function updateLatestNews() {
 
     // Prevent repeated AI analysis of invalid
     // or incomplete batch results.
+
     for (const article of selected) {
       markAttempted(article)
     }

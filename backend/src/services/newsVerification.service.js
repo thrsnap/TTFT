@@ -30,8 +30,12 @@ const PUBLISHERS = [
   ['usa today', ['usatoday.com']],
   ['dw', ['dw.com']],
   ['france 24', ['france24.com']],
+  ['the hindu', ['thehindu.com']],
+  ['the straits times', ['straitstimes.com']],
+  ['the globe and mail', ['theglobeandmail.com']],
+  ['the national', ['thenationalnews.com']],
 
-  // Financial news
+  // Global financial news
 
   ['cnbc', ['cnbc.com']],
   ['financial times', ['ft.com']],
@@ -56,7 +60,16 @@ const PUBLISHERS = [
   ['south china morning post', ['scmp.com']],
   ['the japan times', ['japantimes.co.jp']],
 
-  // Gold and Forex
+  // Additional financial news sources
+
+  ['livemint', ['livemint.com']],
+  ['businessline', ['thehindubusinessline.com']],
+  ['the financial express', ['financialexpress.com']],
+  ['marketplace', ['marketplace.org']],
+  ['the fiscal times', ['thefiscaltimes.com']],
+  ['the malaysian reserve', ['themalaysianreserve.com']],
+
+  // Gold, Forex and commodities
 
   ['kitco', ['kitco.com']],
   ['fxstreet', ['fxstreet.com']],
@@ -65,6 +78,9 @@ const PUBLISHERS = [
   ['forexlive', ['forexlive.com']],
   ['investinglive', ['investinglive.com']],
   ['oilprice.com', ['oilprice.com']],
+  ['cme group', ['cmegroup.com']],
+  ['forex.com', ['forex.com']],
+  ['energy intelligence', ['energyintel.com']],
 
   // Cryptocurrency
 
@@ -83,6 +99,7 @@ const PUBLISHERS = [
   ['beincrypto', ['beincrypto.com']],
   ['ambcrypto', ['ambcrypto.com']],
   ['coinmarketcap', ['coinmarketcap.com']],
+  ['the defiant', ['thedefiant.io']],
 
   // Technology and cybersecurity
 
@@ -113,7 +130,23 @@ const PUBLISHERS = [
   ['australian bureau of statistics', ['abs.gov.au']],
   ['stats nz', ['stats.govt.nz']],
   ['people bank of china', ['pbc.gov.cn']],
+
+  // Additional official financial sources
+
+  ['u.s. treasury', ['treasury.gov']],
+  ['u.s. census bureau', ['census.gov']],
+  ['u.s. department of labor', ['dol.gov']],
+  ['securities and exchange commission', ['sec.gov']],
+  ['commodity futures trading commission', ['cftc.gov']],
+  ['energy information administration', ['eia.gov']],
+  ['international energy agency', ['iea.org']],
+  ['opec', ['opec.org']],
+  ['bank for international settlements', ['bis.org']],
 ]
+
+// ==========================================
+// BUILD TRUSTED PUBLISHER INDEX
+// ==========================================
 
 const TRUSTED_SOURCES = new Set(
   PUBLISHERS.map(([name]) => name)
@@ -144,7 +177,6 @@ const SOURCE_ALIASES = new Map([
   ['bbc business', 'bbc'],
 
   ['cnn business', 'cnn'],
-
   ['cnbc international', 'cnbc'],
 
   ['the wall street journal', 'wall street journal'],
@@ -165,13 +197,11 @@ const SOURCE_ALIASES = new Map([
   ['crypto.news', 'crypto news'],
 
   ['bitcoin.com', 'bitcoin.com news'],
-
   ['coin telegraph', 'cointelegraph'],
 
   ['bleeping computer', 'bleepingcomputer'],
 
   ['the federal reserve', 'federal reserve'],
-
   ['federal reserve board', 'federal reserve'],
 
   ['us bureau of labor statistics',
@@ -184,16 +214,45 @@ const SOURCE_ALIASES = new Map([
     'bureau of economic analysis'],
 
   ['imf', 'international monetary fund'],
-
   ['ecb', 'european central bank'],
 
   ['business times', 'the business times'],
 
   ['peoples bank of china', 'people bank of china'],
+
+  ['the hindu businessline', 'businessline'],
+  ['hindu businessline', 'businessline'],
+  ['mint', 'livemint'],
+
+  ['financial express', 'the financial express'],
+
+  ['cme', 'cme group'],
+
+  ['deutsche welle', 'dw'],
+
+  ['the marketplace', 'marketplace'],
+
+  ['us treasury', 'u.s. treasury'],
+  ['department of the treasury', 'u.s. treasury'],
+
+  ['us census bureau', 'u.s. census bureau'],
+
+  ['us department of labor',
+    'u.s. department of labor'],
+
+  ['sec', 'securities and exchange commission'],
+
+  ['cftc', 'commodity futures trading commission'],
+
+  ['eia', 'energy information administration'],
+
+  ['iea', 'international energy agency'],
+
+  ['bis', 'bank for international settlements'],
 ])
 
 // ==========================================
-// SOURCE NORMALIZATION
+// PUBLISHER NAME NORMALIZATION
 // ==========================================
 
 function normalizeSource(source) {
@@ -219,6 +278,13 @@ function normalizeSource(source) {
 // ==========================================
 
 function getPublisherFromUrl(value) {
+  if (
+    typeof value !== 'string' ||
+    !value.trim()
+  ) {
+    return ''
+  }
+
   try {
     const url = new URL(value)
 
@@ -251,11 +317,16 @@ function getPublisherFromUrl(value) {
   }
 }
 
+// ==========================================
+// TRUSTED PUBLISHER CHECK
+// ==========================================
+
 export function isTrustedSource(
   source,
   sourceUrl = ''
 ) {
-  // Prefer approved publisher domains.
+  // If a publisher URL is available, require
+  // it to match an approved domain.
 
   if (sourceUrl) {
     const publisher =
@@ -266,8 +337,8 @@ export function isTrustedSource(
     )
   }
 
-  // Compatibility with older MongoDB articles
-  // that only have a publisher name.
+  // Compatibility with older database
+  // articles and RSS entries without URLs.
 
   return TRUSTED_SOURCES.has(
     normalizeSource(source)
@@ -275,7 +346,7 @@ export function isTrustedSource(
 }
 
 // ==========================================
-// IRRELEVANT NEWS FILTER
+// IRRELEVANT AND PROMOTIONAL NEWS
 // ==========================================
 
 const BLOCKED_PATTERNS = [
@@ -295,6 +366,10 @@ const BLOCKED_PATTERNS = [
   /\bpaid promotion\b/i,
   /\bguaranteed returns?\b/i,
   /\bbest crypto presales?\b/i,
+  /\bbest coins to buy\b/i,
+  /\baffiliate promotion\b/i,
+  /\bdeposit bonus\b/i,
+  /\bbroker bonus\b/i,
 ]
 
 // ==========================================
@@ -306,9 +381,11 @@ const MARKET_PATTERNS = [
 
   /\bgold\b/i,
   /\bxauusd\b/i,
+  /\bxau\b/i,
   /\bbullion\b/i,
   /\bprecious metals?\b/i,
   /\bsilver\b/i,
+  /\bxagusd\b/i,
 
   // Forex
 
@@ -330,6 +407,11 @@ const MARKET_PATTERNS = [
   /\busdcad\b/i,
   /\bnzdusd\b/i,
   /\busdchf\b/i,
+  /\busdcny\b/i,
+  /\busdcnh\b/i,
+  /\beurjpy\b/i,
+  /\bgbpjpy\b/i,
+  /\bexchange rates?\b/i,
 
   // Cryptocurrency
 
@@ -345,7 +427,7 @@ const MARKET_PATTERNS = [
   /\bstablecoins?\b/i,
   /\bblockchain\b/i,
 
-  // Central banks
+  // Central banks and monetary policy
 
   /\bfederal reserve\b/i,
   /\bfed\b/i,
@@ -356,12 +438,17 @@ const MARKET_PATTERNS = [
   /\bcentral banks?\b/i,
   /\bbank of japan\b/i,
   /\bbank of england\b/i,
+  /\bbank of canada\b/i,
+  /\breserve bank of australia\b/i,
+  /\breserve bank of new zealand\b/i,
+  /\bswiss national bank\b/i,
   /\beuropean central bank\b/i,
   /\bmonetary policy\b/i,
   /\binterest rates?\b/i,
   /\brate cuts?\b/i,
   /\brate hikes?\b/i,
   /\brate decisions?\b/i,
+  /\bpolicy rates?\b/i,
 
   // Economic indicators
 
@@ -372,6 +459,7 @@ const MARKET_PATTERNS = [
   /\bgdp\b/i,
   /\bnfp\b/i,
   /\bnonfarm payrolls?\b/i,
+  /\bpayrolls\b/i,
   /\bunemployment\b/i,
   /\bjobs report\b/i,
   /\bjobless claims\b/i,
@@ -390,8 +478,13 @@ const MARKET_PATTERNS = [
   /\bconsumer confidence\b/i,
   /\blabor market\b/i,
   /\blabour market\b/i,
+  /\bemployment data\b/i,
+  /\bconsumer prices?\b/i,
+  /\bproducer prices?\b/i,
+  /\bgovernment debt\b/i,
+  /\bfiscal policy\b/i,
 
-  // Geopolitics
+  // Geopolitical events
 
   /\bsanctions?\b/i,
   /\bgeopolitic\w*\b/i,
@@ -410,6 +503,10 @@ const MARKET_PATTERNS = [
   /\bexport restrictions?\b/i,
   /\bglobal markets?\b/i,
   /\bglobal trade\b/i,
+  /\btrade agreements?\b/i,
+  /\btrade deals?\b/i,
+  /\btrade disputes?\b/i,
+  /\bmilitary strikes?\b/i,
 
   // Energy
 
@@ -421,6 +518,8 @@ const MARKET_PATTERNS = [
   /\benergy crisis\b/i,
   /\boil supply\b/i,
   /\bshipping disruption\b/i,
+  /\boil production\b/i,
+  /\benergy supply\b/i,
 
   // Financial markets
 
@@ -433,6 +532,10 @@ const MARKET_PATTERNS = [
   /\bbank failure\b/i,
   /\bsovereign default\b/i,
   /\bsupply chain disruption\b/i,
+  /\bmarket crash\b/i,
+  /\bfinancial instability\b/i,
+  /\bcapital flows?\b/i,
+  /\bmarket volatility\b/i,
 ]
 
 // ==========================================
@@ -470,6 +573,10 @@ const HIGH_PRIORITY_PATTERNS = [
   /\bbank failure\b/i,
   /\bmarket turmoil\b/i,
   /\bmarket sell-?off\b/i,
+  /\bpolicy decision\b/i,
+  /\bmisses expectations\b/i,
+  /\bbeats expectations\b/i,
+  /\bsupply cuts?\b/i,
 ]
 
 // ==========================================
@@ -548,7 +655,7 @@ function hasValidContent(article) {
 }
 
 // ==========================================
-// MARKET RELEVANCE
+// FINANCIAL MARKET RELEVANCE
 // ==========================================
 
 export function isMarketRelevant(article) {
@@ -724,9 +831,6 @@ export function filterNewsCandidates(
       continue
     }
 
-    // Canonicalize the approved publisher name
-    // so it remains recognizable after storage.
-
     const publisher =
       getPublisherFromUrl(
         article.sourceUrl
@@ -885,9 +989,10 @@ export async function reviewPendingNews() {
     }
 
     if (!result.trustedSource) {
-      const source =
-        normalizeSource(result.source) ||
-        'unknown'
+      const source = [
+        result.source || 'Unknown',
+        result.sourceUrl || 'No source URL',
+      ].join(' | ')
 
       rejectedSources.set(
         source,

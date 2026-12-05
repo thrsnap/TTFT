@@ -1,15 +1,35 @@
 
 import Parser from 'rss-parser'
 
+import {
+  isTrustedSource,
+} from './newsVerification.service.js'
+
+// ==========================================
+// RSS PARSER CONFIGURATION
+// ==========================================
+
 const parser = new Parser({
   timeout: 20000,
 
   customFields: {
     item: [
-      'source',
-      'media:content',
-      'media:thumbnail',
-      'media:group',
+      ['source', 'rawSource', {
+        keepArray: true,
+      }],
+
+      ['media:content', 'mediaContent', {
+        keepArray: true,
+      }],
+
+      ['media:thumbnail', 'mediaThumbnail', {
+        keepArray: true,
+      }],
+
+      ['media:group', 'mediaGroup', {
+        keepArray: true,
+      }],
+
       'content:encoded',
     ],
   },
@@ -46,13 +66,16 @@ function safeUrl(value) {
 }
 
 // ==========================================
-// EXTRACT NEWS SOURCE
+// EXTRACT ORIGINAL RSS SOURCE
 // ==========================================
 
 function getSourceObject(item) {
-  return Array.isArray(item.source)
-    ? item.source[0]
-    : item.source
+  const source =
+    item.rawSource || item.source
+
+  return Array.isArray(source)
+    ? source[0]
+    : source
 }
 
 function extractSource(item) {
@@ -72,7 +95,8 @@ function extractSource(item) {
     return normalized
   }
 
-  // Fallback to publisher suffix in RSS title.
+  // Compatibility fallback for missing RSS
+  // publisher metadata.
 
   const title = String(item.title || '')
 
@@ -98,7 +122,7 @@ function extractSourceUrl(item) {
 }
 
 // ==========================================
-// EXTRACT RSS IMAGE
+// EXTRACT RSS IMAGES
 // ==========================================
 
 function extractMediaUrl(media) {
@@ -114,7 +138,8 @@ function extractMediaUrl(media) {
     return ''
   }
 
-  const type = media?.$?.type || media?.type
+  const type =
+    media?.$?.type || media?.type
 
   const medium =
     media?.$?.medium || media?.medium
@@ -152,7 +177,7 @@ function extractHtmlImage(html) {
 }
 
 function extractImage(item) {
-  // RSS enclosure image.
+  // RSS enclosure.
 
   if (
     item.enclosure?.url &&
@@ -165,29 +190,33 @@ function extractImage(item) {
     if (image) return image
   }
 
-  // Media RSS thumbnail.
+  // RSS thumbnail.
 
   const thumbnail = extractMediaUrl(
+    item.mediaThumbnail ||
     item['media:thumbnail']
   )
 
   if (thumbnail) return thumbnail
 
-  // Media RSS content.
+  // RSS media content.
 
   const mediaImage = extractMediaUrl(
+    item.mediaContent ||
     item['media:content']
   )
 
   if (mediaImage) return mediaImage
 
-  // Media RSS group.
+  // RSS media groups.
 
-  const groups = Array.isArray(
+  const rawGroups =
+    item.mediaGroup ||
     item['media:group']
-  )
-    ? item['media:group']
-    : [item['media:group']]
+
+  const groups = Array.isArray(rawGroups)
+    ? rawGroups
+    : [rawGroups]
 
   for (const group of groups) {
     const image =
@@ -203,12 +232,19 @@ function extractImage(item) {
 
   // HTML image.
 
-  return extractHtmlImage(
-    item['content:encoded'] ||
-    item.content ||
-    item.description ||
-    ''
-  )
+  const htmlFields = [
+    item['content:encoded'],
+    item.content,
+    item.description,
+  ]
+
+  for (const html of htmlFields) {
+    const image = extractHtmlImage(html)
+
+    if (image) return image
+  }
+
+  return ''
 }
 
 // ==========================================
@@ -267,6 +303,26 @@ function removeDuplicates(articles) {
 }
 
 // ==========================================
+// COUNT PUBLISHERS
+// ==========================================
+
+function countPublishers(articles) {
+  const publishers = new Map()
+
+  for (const article of articles) {
+    const source =
+      article.source || 'Unknown'
+
+    publishers.set(
+      source,
+      (publishers.get(source) || 0) + 1
+    )
+  }
+
+  return Object.fromEntries(publishers)
+}
+
+// ==========================================
 // GOOGLE NEWS RSS
 // ==========================================
 
@@ -307,6 +363,9 @@ export async function fetchGoogleNews({
 
   const items = feed.items || []
 
+  // Normalize all available RSS articles
+  // before applying the collection limit.
+
   const normalizedArticles = items
     .filter(item =>
       item.title &&
@@ -332,9 +391,37 @@ export async function fetchGoogleNews({
       isRecentArticle(article)
     )
 
-  const articles = removeDuplicates(
+  const uniqueArticles = removeDuplicates(
     normalizedArticles
   )
+
+  // ========================================
+  // FILTER TRUSTED PUBLISHERS FIRST
+  // ========================================
+
+  const trustedArticles = []
+
+  const rejectedArticles = []
+
+  for (const article of uniqueArticles) {
+    if (
+      isTrustedSource(
+        article.source,
+        article.sourceUrl
+      )
+    ) {
+      trustedArticles.push(article)
+
+    } else {
+      rejectedArticles.push(article)
+    }
+  }
+
+  // IMPORTANT:
+  // Apply the collection limit only AFTER
+  // checking publisher quality.
+
+  const articles = trustedArticles
     .sort((a, b) =>
       Date.parse(b.publishedAt) -
       Date.parse(a.publishedAt)
@@ -349,15 +436,19 @@ export async function fetchGoogleNews({
     article => Boolean(article.sourceUrl)
   ).length
 
-  const publishers = {}
-
-  for (const article of articles) {
-    publishers[article.source] =
-      (publishers[article.source] || 0) + 1
-  }
+  const rawSourceUrlCount =
+    uniqueArticles.filter(
+      article => Boolean(article.sourceUrl)
+    ).length
 
   console.log('[Google News]', {
     received: items.length,
+
+    recentUnique: uniqueArticles.length,
+
+    trusted: trustedArticles.length,
+
+    rejected: rejectedArticles.length,
 
     fetched: articles.length,
 
@@ -366,9 +457,14 @@ export async function fetchGoogleNews({
     missingImages:
       articles.length - withImages,
 
+    rawSourceUrlCount,
+
     withSourceUrl,
 
-    publishers,
+    publishers: countPublishers(articles),
+
+    rejectedPublishers:
+      countPublishers(rejectedArticles),
   })
 
   return articles
