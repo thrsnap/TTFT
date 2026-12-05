@@ -20,14 +20,21 @@ const parser = new Parser({
 // ==========================================
 
 function safeUrl(value) {
-  if (typeof value !== 'string' || !value.trim()) {
+  if (
+    typeof value !== 'string' ||
+    !value.trim()
+  ) {
     return ''
   }
 
   try {
     const url = new URL(value.trim())
 
-    if (!['https:', 'http:'].includes(url.protocol)) {
+    if (
+      !['https:', 'http:'].includes(url.protocol) ||
+      url.username ||
+      url.password
+    ) {
       return ''
     }
 
@@ -42,22 +49,50 @@ function safeUrl(value) {
 // EXTRACT NEWS SOURCE
 // ==========================================
 
+function getSourceObject(item) {
+  return Array.isArray(item.source)
+    ? item.source[0]
+    : item.source
+}
+
 function extractSource(item) {
-  if (typeof item.source === 'string') {
-    return item.source.trim() || 'Google News'
+  const source = getSourceObject(item)
+
+  const value =
+    typeof source === 'string'
+      ? source
+      : source?._ || source?.name || ''
+
+  const normalized = String(value)
+    .normalize('NFKC')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  if (normalized) {
+    return normalized
   }
 
-  return (
-    item.source?._ ||
-    item.source?.name ||
-    'Google News'
-  )
+  // Fallback to publisher suffix in RSS title.
+
+  const title = String(item.title || '')
+
+  const separator = title.lastIndexOf(' - ')
+
+  if (separator !== -1) {
+    return title
+      .slice(separator + 3)
+      .trim() || 'Google News'
+  }
+
+  return 'Google News'
 }
 
 function extractSourceUrl(item) {
+  const source = getSourceObject(item)
+
   return safeUrl(
-    item.source?.$?.url ||
-    item.source?.url ||
+    source?.$?.url ||
+    source?.url ||
     ''
   )
 }
@@ -76,6 +111,22 @@ function extractMediaUrl(media) {
       if (image) return image
     }
 
+    return ''
+  }
+
+  const type = media?.$?.type || media?.type
+
+  const medium =
+    media?.$?.medium || media?.medium
+
+  if (
+    type &&
+    !String(type).startsWith('image/')
+  ) {
+    return ''
+  }
+
+  if (medium && medium !== 'image') {
     return ''
   }
 
@@ -102,16 +153,20 @@ function extractHtmlImage(html) {
 
 function extractImage(item) {
   // RSS enclosure image.
+
   if (
     item.enclosure?.url &&
     item.enclosure?.type?.startsWith('image/')
   ) {
-    const image = safeUrl(item.enclosure.url)
+    const image = safeUrl(
+      item.enclosure.url
+    )
 
     if (image) return image
   }
 
   // Media RSS thumbnail.
+
   const thumbnail = extractMediaUrl(
     item['media:thumbnail']
   )
@@ -119,21 +174,41 @@ function extractImage(item) {
   if (thumbnail) return thumbnail
 
   // Media RSS content.
+
   const mediaImage = extractMediaUrl(
     item['media:content']
   )
 
   if (mediaImage) return mediaImage
 
-  // Image within article HTML.
-  const htmlImage = extractHtmlImage(
+  // Media RSS group.
+
+  const groups = Array.isArray(
+    item['media:group']
+  )
+    ? item['media:group']
+    : [item['media:group']]
+
+  for (const group of groups) {
+    const image =
+      extractMediaUrl(
+        group?.['media:thumbnail']
+      ) ||
+      extractMediaUrl(
+        group?.['media:content']
+      )
+
+    if (image) return image
+  }
+
+  // HTML image.
+
+  return extractHtmlImage(
     item['content:encoded'] ||
     item.content ||
     item.description ||
     ''
   )
-
-  return htmlImage || ''
 }
 
 // ==========================================
@@ -153,6 +228,45 @@ function normalizeDate(value) {
 }
 
 // ==========================================
+// CHECK ARTICLE AGE
+// ==========================================
+
+function isRecentArticle(article) {
+  const timestamp = Date.parse(
+    article.publishedAt
+  )
+
+  if (!Number.isFinite(timestamp)) {
+    return false
+  }
+
+  const age = Date.now() - timestamp
+
+  return (
+    age >= 0 &&
+    age <= 24 * 60 * 60 * 1000
+  )
+}
+
+// ==========================================
+// REMOVE DUPLICATE RSS LINKS
+// ==========================================
+
+function removeDuplicates(articles) {
+  const links = new Set()
+
+  return articles.filter(article => {
+    if (links.has(article.link)) {
+      return false
+    }
+
+    links.add(article.link)
+
+    return true
+  })
+}
+
+// ==========================================
 // GOOGLE NEWS RSS
 // ==========================================
 
@@ -163,9 +277,16 @@ export async function fetchGoogleNews({
 
   const requestedLimit = Number(limit)
 
-  const safeLimit = Number.isFinite(requestedLimit)
-    ? Math.max(1, Math.min(100, Math.floor(requestedLimit)))
-    : 30
+  const safeLimit =
+    Number.isFinite(requestedLimit)
+      ? Math.max(
+          1,
+          Math.min(
+            100,
+            Math.floor(requestedLimit)
+          )
+        )
+      : 30
 
   const url = new URL(
     'https://news.google.com/rss/search'
@@ -180,14 +301,17 @@ export async function fetchGoogleNews({
   url.searchParams.set('gl', 'US')
   url.searchParams.set('ceid', 'US:en')
 
-  const feed = await parser.parseURL(url.href)
+  const feed = await parser.parseURL(
+    url.href
+  )
 
-  const articles = (feed.items || [])
+  const items = feed.items || []
+
+  const normalizedArticles = items
     .filter(item =>
       item.title &&
       safeUrl(item.link)
     )
-
     .map(item => ({
       title: String(item.title).trim(),
 
@@ -203,24 +327,48 @@ export async function fetchGoogleNews({
 
       image: extractImage(item),
     }))
+    .filter(article =>
+      article.publishedAt &&
+      isRecentArticle(article)
+    )
 
-    .filter(article => article.publishedAt)
-
+  const articles = removeDuplicates(
+    normalizedArticles
+  )
     .sort((a, b) =>
       Date.parse(b.publishedAt) -
       Date.parse(a.publishedAt)
     )
-
     .slice(0, safeLimit)
 
   const withImages = articles.filter(
     article => Boolean(article.image)
   ).length
 
+  const withSourceUrl = articles.filter(
+    article => Boolean(article.sourceUrl)
+  ).length
+
+  const publishers = {}
+
+  for (const article of articles) {
+    publishers[article.source] =
+      (publishers[article.source] || 0) + 1
+  }
+
   console.log('[Google News]', {
+    received: items.length,
+
     fetched: articles.length,
+
     withImages,
-    missingImages: articles.length - withImages,
+
+    missingImages:
+      articles.length - withImages,
+
+    withSourceUrl,
+
+    publishers,
   })
 
   return articles

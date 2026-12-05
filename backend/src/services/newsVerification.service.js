@@ -6,118 +6,273 @@ import {
 } from './newsTranslation.service.js'
 
 // ==========================================
-// APPROVED NEWS SOURCES
+// APPROVED PUBLISHERS AND DOMAINS
 // ==========================================
 
-const TRUSTED_SOURCES = new Set([
-  'reuters',
-  'bloomberg',
-  'associated press',
-  'ap news',
-  'bbc',
-  'bbc news',
-  'bbc business',
-  'the guardian',
-  'al jazeera',
-  'cnn',
-  'cnn business',
+const PUBLISHERS = [
+  // International news
 
-  'cnbc',
-  'cnbc international',
-  'financial times',
-  'the wall street journal',
-  'wall street journal',
-  'marketwatch',
-  'investing.com',
-  'investing',
-  'yahoo finance',
-  'business insider',
-  'fortune',
-  'forbes',
-  'barrons',
-  'the economic times',
-  'business standard',
+  ['reuters', ['reuters.com']],
+  ['bloomberg', ['bloomberg.com']],
+  ['ap news', ['apnews.com']],
+  ['bbc', ['bbc.com', 'bbc.co.uk']],
+  ['the guardian', ['theguardian.com']],
+  ['al jazeera', ['aljazeera.com']],
+  ['cnn', ['cnn.com']],
+  ['cbs news', ['cbsnews.com']],
+  ['abc news', ['abcnews.go.com']],
+  ['nbc news', ['nbcnews.com']],
+  ['the independent', ['independent.co.uk']],
+  ['the telegraph', ['telegraph.co.uk']],
+  ['axios', ['axios.com']],
+  ['politico', ['politico.com']],
+  ['time', ['time.com']],
+  ['usa today', ['usatoday.com']],
+  ['dw', ['dw.com']],
+  ['france 24', ['france24.com']],
 
-  'kitco',
-  'kitco news',
-  'fxstreet',
-  'fxempire',
-  'dailyfx',
-  'forexlive',
-  'investinglive',
+  // Financial news
 
-  'coindesk',
-  'cointelegraph',
-  'the block',
-  'decrypt',
-  'cryptoslate',
-  'blockworks',
-  'bitcoin magazine',
-  'bitcoin.com news',
-  'dl news',
+  ['cnbc', ['cnbc.com']],
+  ['financial times', ['ft.com']],
+  ['wall street journal', ['wsj.com']],
+  ['marketwatch', ['marketwatch.com']],
+  ['investing.com', ['investing.com']],
+  ['yahoo finance', ['finance.yahoo.com']],
+  ['business insider', ['businessinsider.com']],
+  ['markets insider', ['markets.businessinsider.com']],
+  ['fortune', ['fortune.com']],
+  ['forbes', ['forbes.com']],
+  ['barrons', ['barrons.com']],
+  ['the economist', ['economist.com']],
+  ['financial post', ['financialpost.com']],
+  ['morningstar', ['morningstar.com']],
+  ['nasdaq', ['nasdaq.com']],
+  ['s&p global', ['spglobal.com']],
+  ['the economic times', ['economictimes.indiatimes.com']],
+  ['business standard', ['business-standard.com']],
+  ['the business times', ['businesstimes.com.sg']],
+  ['nikkei asia', ['asia.nikkei.com']],
+  ['south china morning post', ['scmp.com']],
+  ['the japan times', ['japantimes.co.jp']],
 
-  'the hacker news',
-  'bleepingcomputer',
-  'techcrunch',
-  'wired',
-  'ars technica',
-  'the verge',
+  // Gold and Forex
 
-  'federal reserve',
-  'european central bank',
-  'bank of england',
-  'bank of japan',
-  'bank of canada',
-  'reserve bank of australia',
-  'reserve bank of new zealand',
-  'swiss national bank',
-  'international monetary fund',
-  'world bank',
-  'u.s. bureau of labor statistics',
-  'bureau of economic analysis',
+  ['kitco', ['kitco.com']],
+  ['fxstreet', ['fxstreet.com']],
+  ['fxempire', ['fxempire.com']],
+  ['dailyfx', ['dailyfx.com']],
+  ['forexlive', ['forexlive.com']],
+  ['investinglive', ['investinglive.com']],
+  ['oilprice.com', ['oilprice.com']],
 
-  'nikkei asia',
-  'south china morning post',
-  'the japan times',
-  'dw',
-  'france 24',
-  'oilprice.com',
-])
+  // Cryptocurrency
+
+  ['coindesk', ['coindesk.com']],
+  ['cointelegraph', ['cointelegraph.com']],
+  ['the block', ['theblock.co']],
+  ['decrypt', ['decrypt.co']],
+  ['cryptoslate', ['cryptoslate.com']],
+  ['blockworks', ['blockworks.co']],
+  ['bitcoin magazine', ['bitcoinmagazine.com']],
+  ['bitcoin.com news', ['news.bitcoin.com']],
+  ['dl news', ['dlnews.com']],
+  ['cryptonews', ['cryptonews.com']],
+  ['crypto news', ['crypto.news']],
+  ['cryptopotato', ['cryptopotato.com']],
+  ['beincrypto', ['beincrypto.com']],
+  ['ambcrypto', ['ambcrypto.com']],
+  ['coinmarketcap', ['coinmarketcap.com']],
+
+  // Technology and cybersecurity
+
+  ['the hacker news', ['thehackernews.com']],
+  ['bleepingcomputer', ['bleepingcomputer.com']],
+  ['techcrunch', ['techcrunch.com']],
+  ['wired', ['wired.com']],
+  ['ars technica', ['arstechnica.com']],
+  ['the verge', ['theverge.com']],
+
+  // Official economic institutions
+
+  ['federal reserve', ['federalreserve.gov']],
+  ['european central bank', ['ecb.europa.eu']],
+  ['bank of england', ['bankofengland.co.uk']],
+  ['bank of japan', ['boj.or.jp']],
+  ['bank of canada', ['bankofcanada.ca']],
+  ['reserve bank of australia', ['rba.gov.au']],
+  ['reserve bank of new zealand', ['rbnz.govt.nz']],
+  ['swiss national bank', ['snb.ch']],
+  ['international monetary fund', ['imf.org']],
+  ['world bank', ['worldbank.org']],
+  ['u.s. bureau of labor statistics', ['bls.gov']],
+  ['bureau of economic analysis', ['bea.gov']],
+  ['eurostat', ['ec.europa.eu']],
+  ['office for national statistics', ['ons.gov.uk']],
+  ['statistics canada', ['statcan.gc.ca']],
+  ['australian bureau of statistics', ['abs.gov.au']],
+  ['stats nz', ['stats.govt.nz']],
+  ['people bank of china', ['pbc.gov.cn']],
+]
+
+const TRUSTED_SOURCES = new Set(
+  PUBLISHERS.map(([name]) => name)
+)
+
+const DOMAIN_ALIASES = new Map()
+
+for (const [name, domains] of PUBLISHERS) {
+  for (const domain of domains) {
+    DOMAIN_ALIASES.set(domain, name)
+  }
+}
+
+const APPROVED_DOMAINS = [
+  ...DOMAIN_ALIASES.keys(),
+].sort((a, b) => b.length - a.length)
+
+// ==========================================
+// PUBLISHER NAME ALIASES
+// ==========================================
 
 const SOURCE_ALIASES = new Map([
-  ['reuters.com', 'reuters'],
-  ['bloomberg.com', 'bloomberg'],
-  ['cnbc.com', 'cnbc'],
-  ['finance.yahoo.com', 'yahoo finance'],
-  ['kitco.com', 'kitco'],
-  ['coindesk.com', 'coindesk'],
-  ['cointelegraph.com', 'cointelegraph'],
-  ['fxstreet.com', 'fxstreet'],
-  ['fxempire.com', 'fxempire'],
-  ['theblock.co', 'the block'],
-  ['decrypt.co', 'decrypt'],
-  ['apnews.com', 'ap news'],
-  ['bbc.com', 'bbc'],
-  ['bbc.co.uk', 'bbc'],
-  ['wsj.com', 'wall street journal'],
-  ['ft.com', 'financial times'],
-  ['marketwatch.com', 'marketwatch'],
-  ['thehackernews.com', 'the hacker news'],
-  ['cryptoslate.com', 'cryptoslate'],
-  ['blockworks.co', 'blockworks'],
-  ['federalreserve.gov', 'federal reserve'],
-  ['ecb.europa.eu', 'european central bank'],
-  ['bankofengland.co.uk', 'bank of england'],
-  ['boj.or.jp', 'bank of japan'],
-  ['bls.gov', 'u.s. bureau of labor statistics'],
-  ['bea.gov', 'bureau of economic analysis'],
-  ['bleepingcomputer.com', 'bleepingcomputer'],
-  ['techcrunch.com', 'techcrunch'],
-  ['barrons.com', 'barrons'],
-  ['theguardian.com', 'the guardian'],
-  ['aljazeera.com', 'al jazeera'],
-  ['cnn.com', 'cnn'],
+  ['associated press', 'ap news'],
+  ['associated press news', 'ap news'],
+  ['ap', 'ap news'],
+
+  ['bbc news', 'bbc'],
+  ['bbc business', 'bbc'],
+
+  ['cnn business', 'cnn'],
+
+  ['cnbc international', 'cnbc'],
+
+  ['the wall street journal', 'wall street journal'],
+
+  ['kitco news', 'kitco'],
+  ['investing', 'investing.com'],
+
+  ['yahoo! finance', 'yahoo finance'],
+  ['yahoo finance uk', 'yahoo finance'],
+  ['yahoo finance canada', 'yahoo finance'],
+
+  ['the business insider', 'business insider'],
+
+  ['financial times - ft', 'financial times'],
+
+  ['barron s', 'barrons'],
+
+  ['crypto.news', 'crypto news'],
+
+  ['bitcoin.com', 'bitcoin.com news'],
+
+  ['coin telegraph', 'cointelegraph'],
+
+  ['bleeping computer', 'bleepingcomputer'],
+
+  ['the federal reserve', 'federal reserve'],
+
+  ['federal reserve board', 'federal reserve'],
+
+  ['us bureau of labor statistics',
+    'u.s. bureau of labor statistics'],
+
+  ['bureau of labor statistics',
+    'u.s. bureau of labor statistics'],
+
+  ['u.s. bureau of economic analysis',
+    'bureau of economic analysis'],
+
+  ['imf', 'international monetary fund'],
+
+  ['ecb', 'european central bank'],
+
+  ['business times', 'the business times'],
+
+  ['peoples bank of china', 'people bank of china'],
 ])
+
+// ==========================================
+// SOURCE NORMALIZATION
+// ==========================================
+
+function normalizeSource(source) {
+  const normalized = String(source || '')
+    .normalize('NFKC')
+    .toLowerCase()
+    .trim()
+    .replace(/['’]/g, '')
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/\/$/, '')
+    .replace(/\s+/g, ' ')
+
+  return (
+    SOURCE_ALIASES.get(normalized) ||
+    DOMAIN_ALIASES.get(normalized) ||
+    normalized
+  )
+}
+
+// ==========================================
+// PUBLISHER DOMAIN VALIDATION
+// ==========================================
+
+function getPublisherFromUrl(value) {
+  try {
+    const url = new URL(value)
+
+    if (
+      !['http:', 'https:'].includes(url.protocol) ||
+      url.username ||
+      url.password
+    ) {
+      return ''
+    }
+
+    const hostname = url.hostname
+      .toLowerCase()
+      .replace(/^www\./, '')
+      .replace(/\.$/, '')
+
+    for (const domain of APPROVED_DOMAINS) {
+      if (
+        hostname === domain ||
+        hostname.endsWith(`.${domain}`)
+      ) {
+        return DOMAIN_ALIASES.get(domain)
+      }
+    }
+
+    return ''
+
+  } catch {
+    return ''
+  }
+}
+
+export function isTrustedSource(
+  source,
+  sourceUrl = ''
+) {
+  // Prefer approved publisher domains.
+
+  if (sourceUrl) {
+    const publisher =
+      getPublisherFromUrl(sourceUrl)
+
+    return TRUSTED_SOURCES.has(
+      publisher
+    )
+  }
+
+  // Compatibility with older MongoDB articles
+  // that only have a publisher name.
+
+  return TRUSTED_SOURCES.has(
+    normalizeSource(source)
+  )
+}
 
 // ==========================================
 // IRRELEVANT NEWS FILTER
@@ -137,6 +292,9 @@ const BLOCKED_PATTERNS = [
   /\badvertorial\b/i,
   /\bcelebrity gossip\b/i,
   /\bpress release distribution\b/i,
+  /\bpaid promotion\b/i,
+  /\bguaranteed returns?\b/i,
+  /\bbest crypto presales?\b/i,
 ]
 
 // ==========================================
@@ -144,7 +302,8 @@ const BLOCKED_PATTERNS = [
 // ==========================================
 
 const MARKET_PATTERNS = [
-  // Gold
+  // Gold and precious metals
+
   /\bgold\b/i,
   /\bxauusd\b/i,
   /\bbullion\b/i,
@@ -152,6 +311,7 @@ const MARKET_PATTERNS = [
   /\bsilver\b/i,
 
   // Forex
+
   /\bforex\b/i,
   /\bforeign exchange\b/i,
   /\bcurrenc(?:y|ies)\b/i,
@@ -166,8 +326,13 @@ const MARKET_PATTERNS = [
   /\beurusd\b/i,
   /\bgbpusd\b/i,
   /\busdjpy\b/i,
+  /\baudusd\b/i,
+  /\busdcad\b/i,
+  /\bnzdusd\b/i,
+  /\busdchf\b/i,
 
-  // Crypto
+  // Cryptocurrency
+
   /\bbitcoin\b/i,
   /\bbtc\b/i,
   /\bethereum\b/i,
@@ -181,6 +346,7 @@ const MARKET_PATTERNS = [
   /\bblockchain\b/i,
 
   // Central banks
+
   /\bfederal reserve\b/i,
   /\bfed\b/i,
   /\bfomc\b/i,
@@ -195,8 +361,10 @@ const MARKET_PATTERNS = [
   /\binterest rates?\b/i,
   /\brate cuts?\b/i,
   /\brate hikes?\b/i,
+  /\brate decisions?\b/i,
 
   // Economic indicators
+
   /\binflation\b/i,
   /\bcpi\b/i,
   /\bppi\b/i,
@@ -206,14 +374,25 @@ const MARKET_PATTERNS = [
   /\bnonfarm payrolls?\b/i,
   /\bunemployment\b/i,
   /\bjobs report\b/i,
+  /\bjobless claims\b/i,
+  /\bretail sales\b/i,
+  /\bmanufacturing\b/i,
+  /\bpurchasing managers\b/i,
+  /\bpmi\b/i,
   /\brecession\b/i,
   /\btreasury yields?\b/i,
   /\bbond yields?\b/i,
   /\bfinancial cris[ie]s\b/i,
   /\bbanking crisis\b/i,
   /\bsovereign debt\b/i,
+  /\beconomic growth\b/i,
+  /\btrade balance\b/i,
+  /\bconsumer confidence\b/i,
+  /\blabor market\b/i,
+  /\blabour market\b/i,
 
-  // World and geopolitics
+  // Geopolitics
+
   /\bsanctions?\b/i,
   /\bgeopolitic\w*\b/i,
   /\btrade wars?\b/i,
@@ -230,8 +409,10 @@ const MARKET_PATTERNS = [
   /\btrade restrictions?\b/i,
   /\bexport restrictions?\b/i,
   /\bglobal markets?\b/i,
+  /\bglobal trade\b/i,
 
   // Energy
+
   /\bcrude oil\b/i,
   /\boil prices?\b/i,
   /\bopec\b/i,
@@ -240,7 +421,23 @@ const MARKET_PATTERNS = [
   /\benergy crisis\b/i,
   /\boil supply\b/i,
   /\bshipping disruption\b/i,
+
+  // Financial markets
+
+  /\bstock markets?\b/i,
+  /\bfinancial markets?\b/i,
+  /\bmarket sell-?off\b/i,
+  /\bmarket rally\b/i,
+  /\betf inflows?\b/i,
+  /\betf outflows?\b/i,
+  /\bbank failure\b/i,
+  /\bsovereign default\b/i,
+  /\bsupply chain disruption\b/i,
 ]
+
+// ==========================================
+// HIGH PRIORITY NEWS
+// ==========================================
 
 const HIGH_PRIORITY_PATTERNS = [
   /\brate cuts?\b/i,
@@ -269,31 +466,11 @@ const HIGH_PRIORITY_PATTERNS = [
   /\brecord low\b/i,
   /\ball-time high\b/i,
   /\ball-time low\b/i,
+  /\bdefault\b/i,
+  /\bbank failure\b/i,
+  /\bmarket turmoil\b/i,
+  /\bmarket sell-?off\b/i,
 ]
-
-// ==========================================
-// SOURCE NORMALIZATION
-// ==========================================
-
-function normalizeSource(source) {
-  const normalized = String(source || '')
-    .toLowerCase()
-    .trim()
-    .replace(/['’]/g, '')
-    .replace(/^https?:\/\//, '')
-    .replace(/^www\./, '')
-    .replace(/\/$/, '')
-    .replace(/\s+/g, ' ')
-
-  return SOURCE_ALIASES.get(normalized) ||
-    normalized
-}
-
-export function isTrustedSource(source) {
-  return TRUSTED_SOURCES.has(
-    normalizeSource(source)
-  )
-}
 
 // ==========================================
 // BASIC VALIDATION
@@ -314,12 +491,16 @@ function isRecent(article) {
 
   const age = Date.now() - timestamp
 
-  return age >= 0 &&
+  return (
+    age >= 0 &&
     age <= 24 * 60 * 60 * 1000
+  )
 }
 
 function isRelevant(article) {
-  const title = String(article?.title || '')
+  const title = String(
+    article?.title || ''
+  )
 
   return !BLOCKED_PATTERNS.some(
     pattern => pattern.test(title)
@@ -367,23 +548,36 @@ function hasValidContent(article) {
 }
 
 // ==========================================
-// PRIORITY SCORING
+// MARKET RELEVANCE
 // ==========================================
 
 export function isMarketRelevant(article) {
-  const title = String(article?.title || '')
+  const title = String(
+    article?.title || ''
+  )
 
   return MARKET_PATTERNS.some(
     pattern => pattern.test(title)
   )
 }
 
+// ==========================================
+// BREAKING NEWS PRIORITY
+// ==========================================
+
 export function getBreakingPriority(article) {
-  const title = String(article?.title || '')
+  const title = String(
+    article?.title || ''
+  )
 
   let score = 0
 
-  if (isTrustedSource(article?.source)) {
+  if (
+    isTrustedSource(
+      article?.source,
+      article?.sourceUrl
+    )
+  ) {
     score += 20
   }
 
@@ -429,36 +623,50 @@ export function screenBeforeAI(
   const reasons = []
 
   const trustedSource = isTrustedSource(
-    article?.source
+    article?.source,
+    article?.sourceUrl
   )
 
   if (!hasBasicContent(article)) {
-    reasons.push('Missing or invalid RSS content')
+    reasons.push(
+      'Missing or invalid RSS content'
+    )
   }
 
   if (!isRecent(article)) {
-    reasons.push('Outdated or invalid publication date')
+    reasons.push(
+      'Outdated or invalid publication date'
+    )
   }
 
   if (!isRelevant(article)) {
-    reasons.push('Irrelevant or promotional article')
+    reasons.push(
+      'Irrelevant or promotional article'
+    )
   }
 
   if (!trustedSource) {
-    reasons.push('Publisher not in approved source list')
+    reasons.push(
+      'Publisher not in approved source list'
+    )
   }
 
   if (
     breakingOnly &&
     !isMarketRelevant(article)
   ) {
-    reasons.push('No relevant financial market headline')
+    reasons.push(
+      'No relevant financial market headline'
+    )
   }
 
   return {
     eligible: reasons.length === 0,
+
     trustedSource,
+
     priority: getBreakingPriority(article),
+
     reasons,
   }
 }
@@ -476,7 +684,10 @@ export function filterNewsCandidates(
   }
 
   const accepted = []
+
   const rejected = new Map()
+
+  const rejectedPublishers = new Map()
 
   for (const article of articles) {
     const screening = screenBeforeAI(
@@ -485,6 +696,24 @@ export function filterNewsCandidates(
     )
 
     if (!screening.eligible) {
+      if (!screening.trustedSource) {
+        const publisher = [
+          article?.source || 'Unknown',
+
+          article?.sourceUrl ||
+            'No source URL',
+        ].join(' | ')
+
+        rejectedPublishers.set(
+          publisher,
+          (
+            rejectedPublishers.get(
+              publisher
+            ) || 0
+          ) + 1
+        )
+      }
+
       for (const reason of screening.reasons) {
         rejected.set(
           reason,
@@ -495,8 +724,21 @@ export function filterNewsCandidates(
       continue
     }
 
+    // Canonicalize the approved publisher name
+    // so it remains recognizable after storage.
+
+    const publisher =
+      getPublisherFromUrl(
+        article.sourceUrl
+      ) ||
+      normalizeSource(article.source)
+
     accepted.push({
-      article,
+      article: {
+        ...article,
+        source: publisher,
+      },
+
       priority: screening.priority,
     })
   }
@@ -516,14 +758,27 @@ export function filterNewsCandidates(
   })
 
   console.log('[Pre-AI Screening]', {
-    mode: breakingOnly ? 'breaking' : 'latest',
+    mode: breakingOnly
+      ? 'breaking'
+      : 'latest',
+
     received: articles.length,
+
     accepted: accepted.length,
-    rejected: articles.length - accepted.length,
-    rejectionReasons: Object.fromEntries(rejected),
+
+    rejected:
+      articles.length - accepted.length,
+
+    rejectionReasons:
+      Object.fromEntries(rejected),
+
+    rejectedPublishers:
+      Object.fromEntries(rejectedPublishers),
   })
 
-  return accepted.map(item => item.article)
+  return accepted.map(
+    item => item.article
+  )
 }
 
 // ==========================================
@@ -531,38 +786,53 @@ export function filterNewsCandidates(
 // ==========================================
 
 export function screenNewsArticle(article) {
-  const screening = screenBeforeAI(article)
+  const screening = screenBeforeAI(
+    article
+  )
 
-  const reasons = [...screening.reasons]
+  const reasons = [
+    ...screening.reasons,
+  ]
 
   if (!hasValidContent(article)) {
-    reasons.push('Incomplete translated content')
+    reasons.push(
+      'Incomplete translated content'
+    )
   }
 
-  const eligible = reasons.length === 0
+  const eligible =
+    reasons.length === 0
 
   return {
     eligible,
 
-    trustedSource: screening.trustedSource,
+    trustedSource:
+      screening.trustedSource,
 
     breakingCandidate:
       eligible &&
+      isMarketRelevant(article) &&
       qualifiesForBreakingNews(article),
 
     reasons,
   }
 }
 
+// ==========================================
+// GET PENDING ARTICLES
+// ==========================================
+
 async function getPendingArticles() {
   const now = new Date()
 
   const cutoff = new Date(
-    Date.now() - 24 * 60 * 60 * 1000
+    Date.now() -
+    24 * 60 * 60 * 1000
   )
 
   return NewsArticle.find({
     status: 'draft',
+
     verified: false,
 
     publishedAt: {
@@ -583,24 +853,34 @@ async function getPendingArticles() {
 // ==========================================
 
 export async function reviewPendingNews() {
-  const articles = await getPendingArticles()
+  const articles =
+    await getPendingArticles()
 
   const results = articles.map(article => ({
     id: article._id.toString(),
+
     title: article.title,
+
     source: article.source,
+
+    sourceUrl: article.sourceUrl || '',
+
     impactLevel: article.impactLevel,
+
     ...screenNewsArticle(article),
   }))
 
   const rejectedSources = new Map()
+
   const rejectionReasons = new Map()
 
   for (const result of results) {
     for (const reason of result.reasons) {
       rejectionReasons.set(
         reason,
-        (rejectionReasons.get(reason) || 0) + 1
+        (
+          rejectionReasons.get(reason) || 0
+        ) + 1
       )
     }
 
@@ -611,7 +891,9 @@ export async function reviewPendingNews() {
 
       rejectedSources.set(
         source,
-        (rejectedSources.get(source) || 0) + 1
+        (
+          rejectedSources.get(source) || 0
+        ) + 1
       )
     }
   }
@@ -638,7 +920,7 @@ export async function reviewPendingNews() {
 }
 
 // ==========================================
-// MANUAL APPROVAL COMPATIBILITY
+// MANUAL APPROVAL
 // ==========================================
 
 export async function approveNewsArticle(
@@ -651,19 +933,22 @@ export async function approveNewsArticle(
     )
   }
 
-  const article = await NewsArticle.findById(
-    articleId
-  )
+  const article =
+    await NewsArticle.findById(articleId)
 
   if (!article) {
     throw new Error('Article not found')
   }
 
   if (article.status !== 'draft') {
-    throw new Error('Article is not a draft')
+    throw new Error(
+      'Article is not a draft'
+    )
   }
 
-  const screening = screenNewsArticle(article)
+  const screening = screenNewsArticle(
+    article
+  )
 
   if (!screening.eligible) {
     throw new Error(
@@ -672,6 +957,7 @@ export async function approveNewsArticle(
   }
 
   article.status = 'published'
+
   article.verified = true
 
   article.breakingCandidate =
@@ -687,18 +973,24 @@ export async function approveNewsArticle(
 // ==========================================
 
 export async function autoPublishNews() {
-  if (process.env.NEWS_AUTO_PUBLISH !== 'true') {
-    return { disabled: true }
+  if (
+    process.env.NEWS_AUTO_PUBLISH !== 'true'
+  ) {
+    return {
+      disabled: true,
+    }
   }
 
   let published = 0
   let skipped = 0
   let breakingCandidates = 0
 
-  const articles = await getPendingArticles()
+  const articles =
+    await getPendingArticles()
 
   for (const article of articles) {
-    const screening = screenNewsArticle(article)
+    const screening =
+      screenNewsArticle(article)
 
     if (!screening.eligible) {
       skipped++
@@ -708,12 +1000,16 @@ export async function autoPublishNews() {
     const result = await NewsArticle.updateOne(
       {
         _id: article._id,
+
         status: 'draft',
+
         verified: false,
       },
+
       {
         $set: {
           status: 'published',
+
           verified: false,
 
           breakingCandidate:
@@ -738,12 +1034,18 @@ export async function autoPublishNews() {
 
   const stats = {
     checked: articles.length,
+
     published,
+
     skipped,
+
     breakingCandidates,
   }
 
-  console.log('[Auto Publish] Completed', stats)
+  console.log(
+    '[Auto Publish] Completed',
+    stats
+  )
 
   return stats
 }
