@@ -7,7 +7,11 @@ import {
   onUnmounted,
 } from 'vue'
 
-import { getLatestArticles } from '../api/aiNews.js'
+import {
+  getLatestArticles,
+} from '../api/aiNews.js'
+
+import NewsImage from './NewsImage.vue'
 
 const props = defineProps({
   lang: {
@@ -18,7 +22,13 @@ const props = defineProps({
 
 const emit = defineEmits(['select'])
 
-const isKhmer = computed(() => props.lang === 'km')
+const isKhmer = computed(
+  () => props.lang === 'km'
+)
+
+// ==========================================
+// COMPONENT STATE
+// ==========================================
 
 const articles = ref([])
 const loading = ref(true)
@@ -27,17 +37,40 @@ const error = ref('')
 const category = ref('all')
 const page = ref(1)
 const hasMore = ref(false)
-const brokenImages = ref(new Set())
 
 let timer = null
 let requestId = 0
 
+// ==========================================
+// NEWS CATEGORIES
+// ==========================================
+
 const categories = [
-  { value: 'all', en: 'All', km: 'ទាំងអស់' },
-  { value: 'world', en: 'World', km: 'ពិភពលោក' },
-  { value: 'gold', en: 'Gold', km: 'មាស' },
-  { value: 'forex', en: 'Forex', km: 'Forex' },
-  { value: 'crypto', en: 'Crypto', km: 'គ្រីបតូ' },
+  {
+    value: 'all',
+    en: 'All',
+    km: 'ទាំងអស់',
+  },
+  {
+    value: 'world',
+    en: 'World',
+    km: 'ពិភពលោក',
+  },
+  {
+    value: 'gold',
+    en: 'Gold',
+    km: 'មាស',
+  },
+  {
+    value: 'forex',
+    en: 'Forex',
+    km: 'Forex',
+  },
+  {
+    value: 'crypto',
+    en: 'Crypto',
+    km: 'គ្រីបតូ',
+  },
   {
     value: 'technology',
     en: 'Technology',
@@ -60,29 +93,50 @@ const categories = [
   },
 ]
 
+// ==========================================
+// CATEGORY LABEL
+// ==========================================
+
 function categoryLabel(value) {
   const item = categories.find(
     item => item.value === value
   )
 
   return item
-    ? isKhmer.value ? item.km : item.en
+    ? isKhmer.value
+      ? item.km
+      : item.en
     : value
 }
+
+// ==========================================
+// LOAD ARTICLES
+// ==========================================
 
 async function loadArticles({
   append = false,
   silent = false,
 } = {}) {
-  if (append && (loading.value || loadingMore.value)) {
+  if (
+    append &&
+    (
+      loading.value ||
+      loadingMore.value
+    )
+  ) {
     return
   }
 
   const currentRequest = ++requestId
-  const nextPage = append ? page.value + 1 : 1
+
+  const nextPage = append
+    ? page.value + 1
+    : 1
 
   error.value = ''
+
   loadingMore.value = append
+
   loading.value = !append && !silent
 
   try {
@@ -92,22 +146,36 @@ async function loadArticles({
       limit: 10,
     })
 
-    if (currentRequest !== requestId) return
+    if (currentRequest !== requestId) {
+      return
+    }
 
-    const incoming = Array.isArray(data.news)
+    if (data?.success === false) {
+      throw new Error(
+        data.message ||
+        'Unable to load articles'
+      )
+    }
+
+    const incoming = Array.isArray(
+      data?.news
+    )
       ? data.news
       : []
 
     if (append) {
       articles.value = [
         ...new Map(
-          [...articles.value, ...incoming]
-            .map(article => [
-              article._id,
-              article,
-            ])
+          [
+            ...articles.value,
+            ...incoming,
+          ].map(article => [
+            article._id,
+            article,
+          ])
         ).values(),
       ]
+
     } else {
       articles.value = incoming
     }
@@ -115,13 +183,16 @@ async function loadArticles({
     page.value = nextPage
 
     hasMore.value = Boolean(
-      data.pagination?.hasMore
+      data?.pagination?.hasMore
     )
 
   } catch (err) {
     if (currentRequest === requestId) {
-      error.value = err.message
+      error.value =
+        err.message ||
+        'Unable to load articles'
     }
+
   } finally {
     if (currentRequest === requestId) {
       loading.value = false
@@ -130,27 +201,46 @@ async function loadArticles({
   }
 }
 
+// ==========================================
+// SELECT CATEGORY
+// ==========================================
+
 function selectCategory(value) {
-  if (category.value === value) return
+  if (category.value === value) {
+    return
+  }
 
   category.value = value
+
   articles.value = []
+
   page.value = 1
+
   hasMore.value = false
 
   loadArticles()
 }
 
+// ==========================================
+// TIME FORMATTING
+// ==========================================
+
 function formatTime(value) {
   if (!value) return ''
 
-  const timestamp = new Date(value).getTime()
+  const timestamp = new Date(
+    value
+  ).getTime()
 
-  if (!Number.isFinite(timestamp)) return ''
+  if (!Number.isFinite(timestamp)) {
+    return ''
+  }
 
   const minutes = Math.max(
     0,
-    Math.floor((Date.now() - timestamp) / 60000)
+    Math.floor(
+      (Date.now() - timestamp) / 60000
+    )
   )
 
   if (minutes < 1) {
@@ -165,7 +255,9 @@ function formatTime(value) {
       : `${minutes} min ago`
   }
 
-  const hours = Math.floor(minutes / 60)
+  const hours = Math.floor(
+    minutes / 60
+  )
 
   if (hours < 24) {
     return isKhmer.value
@@ -173,20 +265,38 @@ function formatTime(value) {
       : `${hours} hours ago`
   }
 
-  const days = Math.floor(hours / 24)
+  const days = Math.floor(
+    hours / 24
+  )
 
   return isKhmer.value
     ? `${days} ថ្ងៃមុន`
     : `${days} days ago`
 }
 
+// ==========================================
+// MARKET IMPACT STYLE
+// ==========================================
+
 function impactClass(level) {
-  if (level === 'high') return 'text-red-500'
-  if (level === 'medium') return 'text-amber-500'
-  if (level === 'low') return 'text-green-500'
+  if (level === 'high') {
+    return 'text-red-500'
+  }
+
+  if (level === 'medium') {
+    return 'text-amber-500'
+  }
+
+  if (level === 'low') {
+    return 'text-green-500'
+  }
 
   return 'text-gray-500'
 }
+
+// ==========================================
+// MARKET IMPACT LABEL
+// ==========================================
 
 function impactLabel(level) {
   const labels = {
@@ -194,24 +304,34 @@ function impactLabel(level) {
       en: 'High market impact',
       km: 'ផលប៉ះពាល់ខ្ពស់',
     },
+
     medium: {
       en: 'Medium market impact',
       km: 'ផលប៉ះពាល់មធ្យម',
     },
+
     low: {
       en: 'Low market impact',
       km: 'ផលប៉ះពាល់ទាប',
     },
+
     none: {
       en: 'No significant market impact',
       km: 'មិនមានផលប៉ះពាល់សំខាន់',
     },
   }
 
-  const label = labels[level] || labels.none
+  const label =
+    labels[level] || labels.none
 
-  return isKhmer.value ? label.km : label.en
+  return isKhmer.value
+    ? label.km
+    : label.en
 }
+
+// ==========================================
+// AUTOMATIC REFRESH
+// ==========================================
 
 onMounted(() => {
   loadArticles()
@@ -222,25 +342,37 @@ onMounted(() => {
       !loading.value &&
       !loadingMore.value
     ) {
-      loadArticles({ silent: true })
+      loadArticles({
+        silent: true,
+      })
     }
   }, 15 * 60 * 1000)
 })
 
 onUnmounted(() => {
   requestId++
+
   clearInterval(timer)
 })
 </script>
 
 <template>
-  <section :class="{ 'khmer-news': isKhmer }"
+  <section
+    :class="{ 'khmer-news': isKhmer }"
     class="rounded-2xl border border-gray-200
            bg-white p-4 dark:border-zinc-700
            dark:bg-zinc-900 sm:p-5"
   >
-    <!-- Header -->
-    <div class="mb-4 flex items-center justify-between">
+
+    <!-- ================================== -->
+    <!-- HEADER -->
+    <!-- ================================== -->
+
+    <div
+      class="mb-4 flex items-center
+             justify-between"
+    >
+
       <h2 class="text-xl font-bold">
         {{
           isKhmer
@@ -251,58 +383,107 @@ onUnmounted(() => {
 
       <button
         type="button"
-        aria-label="Refresh articles"
+        :aria-label="
+          isKhmer
+            ? 'ធ្វើបច្ចុប្បន្នភាពព័ត៌មាន'
+            : 'Refresh articles'
+        "
         class="text-xl text-gray-500"
         @click="loadArticles()"
       >
         ↻
       </button>
+
     </div>
 
-    <!-- Category filters -->
-    <div class="mb-4 flex gap-2 overflow-x-auto pb-2">
+    <!-- ================================== -->
+    <!-- CATEGORY FILTERS -->
+    <!-- ================================== -->
+
+    <div
+      class="mb-4 flex gap-2
+             overflow-x-auto pb-2"
+    >
+
       <button
         v-for="item in categories"
         :key="item.value"
         type="button"
-        class="shrink-0 rounded-lg px-3 py-2 text-sm transition-colors"
+        class="shrink-0 rounded-lg
+               px-3 py-2 text-sm
+               transition-colors"
         :class="
           category === item.value
             ? 'bg-blue-600 text-white'
             : 'bg-gray-100 text-gray-600 dark:bg-zinc-800 dark:text-gray-300'
         "
-        :aria-pressed="category === item.value"
+        :aria-pressed="
+          category === item.value
+        "
         @click="selectCategory(item.value)"
       >
-        {{ isKhmer ? item.km : item.en }}
+        {{
+          isKhmer
+            ? item.km
+            : item.en
+        }}
       </button>
+
     </div>
 
-    <!-- Loading skeleton -->
-    <div v-if="loading" class="space-y-4">
+    <!-- ================================== -->
+    <!-- LOADING SKELETON -->
+    <!-- ================================== -->
+
+    <div
+      v-if="loading"
+      class="space-y-4"
+    >
+
       <div
         v-for="i in 5"
         :key="i"
         class="flex animate-pulse gap-4"
       >
+
         <div
-          class="h-24 w-32 shrink-0 rounded-xl
-                 bg-gray-200 dark:bg-zinc-800"
+          class="h-24 w-32 shrink-0
+                 rounded-xl bg-gray-200
+                 dark:bg-zinc-800"
         />
 
         <div class="flex-1 space-y-3">
-          <div class="h-3 w-1/3 rounded bg-gray-200 dark:bg-zinc-800" />
-          <div class="h-4 rounded bg-gray-200 dark:bg-zinc-800" />
-          <div class="h-3 w-2/3 rounded bg-gray-200 dark:bg-zinc-800" />
+
+          <div
+            class="h-3 w-1/3 rounded
+                   bg-gray-200 dark:bg-zinc-800"
+          />
+
+          <div
+            class="h-4 rounded
+                   bg-gray-200 dark:bg-zinc-800"
+          />
+
+          <div
+            class="h-3 w-2/3 rounded
+                   bg-gray-200 dark:bg-zinc-800"
+          />
+
         </div>
+
       </div>
+
     </div>
 
-    <!-- Error -->
+    <!-- ================================== -->
+    <!-- ERROR -->
+    <!-- ================================== -->
+
     <div
       v-else-if="error && !articles.length"
       class="py-8 text-center"
     >
+
       <p class="text-sm text-red-500">
         {{ error }}
       </p>
@@ -312,14 +493,23 @@ onUnmounted(() => {
         class="mt-3 text-sm text-blue-500"
         @click="loadArticles()"
       >
-        {{ isKhmer ? 'ព្យាយាមម្ដងទៀត' : 'Retry' }}
+        {{
+          isKhmer
+            ? 'ព្យាយាមម្ដងទៀត'
+            : 'Retry'
+        }}
       </button>
+
     </div>
 
-    <!-- Empty state -->
+    <!-- ================================== -->
+    <!-- EMPTY STATE -->
+    <!-- ================================== -->
+
     <div
       v-else-if="!articles.length"
-      class="py-10 text-center text-sm text-gray-500"
+      class="py-10 text-center
+             text-sm text-gray-500"
     >
       {{
         isKhmer
@@ -328,56 +518,74 @@ onUnmounted(() => {
       }}
     </div>
 
-    <!-- Article list -->
+    <!-- ================================== -->
+    <!-- ARTICLE LIST -->
+    <!-- ================================== -->
+
     <div
       v-else
-      class="divide-y divide-gray-200 dark:divide-zinc-700"
+      class="divide-y divide-gray-200
+             dark:divide-zinc-700"
     >
+
       <button
         v-for="article in articles"
         :key="article._id"
         type="button"
-        class="flex min-h-32 w-full items-start
-               gap-4 py-4 text-left"
+        class="flex min-h-32 w-full
+               items-start gap-4
+               py-4 text-left"
         @click="emit('select', article)"
       >
-        <!-- Uniform thumbnail -->
+
+        <!-- ================================== -->
+        <!-- ORIGINAL PUBLISHER IMAGE -->
+        <!-- ================================== -->
+
         <div
           class="flex h-24 w-32 shrink-0
                  items-center justify-center
                  overflow-hidden rounded-xl
-                 bg-gray-100 dark:bg-zinc-800"
+                 bg-gray-100
+                 dark:bg-zinc-800"
         >
-          <img
-            v-if="
-              article.image &&
-              !brokenImages.has(article.image)
-            "
+
+          <NewsImage
             :src="article.image"
-            alt=""
+            :category="article.category"
+            :alt="
+              isKhmer
+                ? article.titleKm || article.title
+                : article.title
+            "
             loading="lazy"
-            class="h-full w-full object-cover"
-            @error="brokenImages.add(article.image)"
           />
 
-          <span
-            v-else
-            class="text-xs font-bold text-gray-500"
-          >
-            CMM-FT
-          </span>
         </div>
 
-        <!-- Article information -->
+        <!-- ================================== -->
+        <!-- ARTICLE INFORMATION -->
+        <!-- ================================== -->
+
         <div class="min-w-0 flex-1">
-          <p class="text-xs uppercase text-gray-500">
+
+          <!-- Category and publication time -->
+
+          <p
+            class="text-xs uppercase
+                   text-gray-500"
+          >
             {{ categoryLabel(article.category) }}
-            · {{ formatTime(article.publishedAt) }}
+            ·
+            {{ formatTime(article.publishedAt) }}
           </p>
+
+          <!-- Article headline -->
 
           <h3
             class="mt-1 line-clamp-2
-                   text-sm font-semibold sm:text-base"
+                   text-sm font-semibold
+                   sm:text-base"
           >
             {{
               isKhmer
@@ -386,11 +594,18 @@ onUnmounted(() => {
             }}
           </h3>
 
+          <!-- Affected financial assets -->
+
           <p
             v-if="article.affectedAssets?.length"
-            class="mt-2 line-clamp-1 text-xs text-gray-500"
+            class="mt-2 line-clamp-1
+                   text-xs text-gray-500"
           >
-            {{ isKhmer ? 'ផលប៉ះពាល់លើ៖' : 'Affected:' }}
+            {{
+              isKhmer
+                ? 'ផលប៉ះពាល់លើ៖'
+                : 'Affected:'
+            }}
 
             {{
               article.affectedAssets
@@ -399,21 +614,37 @@ onUnmounted(() => {
             }}
           </p>
 
+          <!-- Market impact -->
+
           <p
             class="mt-1 text-xs font-medium"
-            :class="impactClass(article.impactLevel)"
+            :class="
+              impactClass(article.impactLevel)
+            "
           >
-            {{ impactLabel(article.impactLevel) }}
+            {{
+              impactLabel(article.impactLevel)
+            }}
           </p>
 
-          <p class="mt-1 text-xs text-gray-500">
+          <!-- Publisher name -->
+
+          <p
+            class="mt-1 text-xs text-gray-500"
+          >
             {{ article.source }}
           </p>
+
         </div>
+
       </button>
+
     </div>
 
-    <!-- Background request errors -->
+    <!-- ================================== -->
+    <!-- BACKGROUND REQUEST ERRORS -->
+    <!-- ================================== -->
+
     <p
       v-if="error && articles.length"
       class="mt-3 text-sm text-red-500"
@@ -421,24 +652,37 @@ onUnmounted(() => {
       {{ error }}
     </p>
 
-    <!-- Load More -->
+    <!-- ================================== -->
+    <!-- LOAD MORE -->
+    <!-- ================================== -->
+
     <button
       v-if="hasMore"
       type="button"
       :disabled="loadingMore || loading"
-      class="mt-4 w-full rounded-xl border
-             border-gray-200 py-3 text-sm
-             font-medium hover:bg-gray-50
+      class="mt-4 w-full rounded-xl
+             border border-gray-200
+             py-3 text-sm font-medium
+             hover:bg-gray-50
              disabled:opacity-50
              dark:border-zinc-700
              dark:hover:bg-zinc-800"
-      @click="loadArticles({ append: true })"
+      @click="
+        loadArticles({
+          append: true,
+        })
+      "
     >
       {{
         loadingMore
-          ? isKhmer ? 'កំពុងផ្ទុក...' : 'Loading...'
-          : isKhmer ? 'មើលអត្ថបទបន្ថែម' : 'Load More Articles'
+          ? isKhmer
+            ? 'កំពុងផ្ទុក...'
+            : 'Loading...'
+          : isKhmer
+            ? 'មើលអត្ថបទបន្ថែម'
+            : 'Load More Articles'
       }}
     </button>
+
   </section>
 </template>

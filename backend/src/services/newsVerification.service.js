@@ -1154,3 +1154,34 @@ export async function autoPublishNews() {
 
   return stats
 }
+// ==========================================
+// PUBLISHER DIVERSITY
+// ==========================================
+
+export function getPublisherKey(article) {
+  return (
+    getPublisherFromUrl(article?.sourceUrl) ||
+    normalizeSource(article?.source) ||
+    'unknown'
+  )
+}
+
+// ==========================================
+// RECOVER APPROVED PUBLISHER URLS
+// ==========================================
+
+export function getApprovedPublisherUrls(source) {
+  const publisher = normalizeSource(source)
+
+  const entry = PUBLISHERS.find(
+    ([name]) => name === publisher
+  )
+
+  if (!entry) {
+    return []
+  }
+
+  return entry[1].map(
+    domain => `https://${domain}/`
+  )
+}

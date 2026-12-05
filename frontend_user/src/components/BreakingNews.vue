@@ -11,6 +11,8 @@ import {
   getBreakingNews,
 } from '../api/aiNews.js'
 
+import NewsImage from './NewsImage.vue'
+
 const props = defineProps({
   lang: {
     type: String,
@@ -25,7 +27,6 @@ const loading = ref(true)
 const refreshing = ref(false)
 const error = ref('')
 const activeCategory = ref('all')
-const brokenImages = ref(new Set())
 
 const INITIAL_LIMIT = 3
 const expanded = ref(false)
@@ -170,7 +171,9 @@ const categoryCounts = computed(() => {
 })
 
 function categoryLabel(category) {
-  const normalized = normalizeCategory(category)
+  const normalized = normalizeCategory(
+    category
+  )
 
   const item = categories.find(
     entry => entry.id === normalized
@@ -224,11 +227,14 @@ async function loadNews() {
 
     if (data?.success === false) {
       throw new Error(
-        data.message || 'Unable to load news'
+        data.message ||
+        'Unable to load news'
       )
     }
 
-    const articles = Array.isArray(data?.news)
+    const articles = Array.isArray(
+      data?.news
+    )
       ? data.news
       : []
 
@@ -241,8 +247,6 @@ async function loadNews() {
       )
       .slice(0, 20)
 
-    brokenImages.value = new Set()
-
     if (!canExpand.value) {
       expanded.value = false
     }
@@ -250,7 +254,8 @@ async function loadNews() {
   } catch (err) {
     if (!disposed) {
       error.value =
-        err.message || 'Unable to load news'
+        err.message ||
+        'Unable to load news'
     }
 
   } finally {
@@ -264,28 +269,15 @@ async function loadNews() {
 }
 
 // ==========================================
-// IMAGE HANDLING
-// ==========================================
-
-function hasImage(article) {
-  return Boolean(
-    article.image &&
-    !brokenImages.value.has(article._id)
-  )
-}
-
-function handleImageError(articleId) {
-  brokenImages.value.add(articleId)
-}
-
-// ==========================================
 // TIME FORMATTING
 // ==========================================
 
 function formatTime(value) {
   if (!value) return ''
 
-  const timestamp = new Date(value).getTime()
+  const timestamp = new Date(
+    value
+  ).getTime()
 
   if (!Number.isFinite(timestamp)) {
     return ''
@@ -362,7 +354,9 @@ function sentimentLabel(sentiment) {
 }
 
 function getAffectedAssets(article) {
-  return Array.isArray(article.affectedAssets)
+  return Array.isArray(
+    article.affectedAssets
+  )
     ? article.affectedAssets.filter(
         asset => asset?.symbol
       )
@@ -416,7 +410,9 @@ onUnmounted(() => {
 <template>
   <section
     :class="{ 'khmer-news': isKhmer }"
-    class="rounded-2xl border border-gray-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900 sm:p-5"
+    class="rounded-2xl border border-gray-200
+           bg-white p-4 dark:border-zinc-700
+           dark:bg-zinc-900 sm:p-5"
   >
 
     <!-- ================================== -->
@@ -428,11 +424,15 @@ onUnmounted(() => {
       <span class="relative flex h-3 w-3 shrink-0">
 
         <span
-          class="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75"
+          class="absolute inline-flex h-full
+                 w-full animate-ping
+                 rounded-full bg-red-500
+                 opacity-75"
         />
 
         <span
-          class="relative inline-flex h-3 w-3 rounded-full bg-red-500"
+          class="relative inline-flex h-3
+                 w-3 rounded-full bg-red-500"
         />
 
       </span>
@@ -446,16 +446,27 @@ onUnmounted(() => {
       </h2>
 
       <span
-        class="rounded-full bg-red-500/10 px-2 py-1 text-xs font-semibold text-red-500"
+        class="rounded-full bg-red-500/10
+               px-2 py-1 text-xs
+               font-semibold text-red-500"
       >
         {{ news.length }}
       </span>
 
       <button
         type="button"
-        class="ml-auto flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 disabled:opacity-50 dark:hover:bg-zinc-800"
+        class="ml-auto flex h-8 w-8
+               items-center justify-center
+               rounded-lg text-gray-500
+               transition hover:bg-gray-100
+               disabled:opacity-50
+               dark:hover:bg-zinc-800"
         :disabled="refreshing"
-        :aria-label="isKhmer ? 'ធ្វើបច្ចុប្បន្នភាព' : 'Refresh news'"
+        :aria-label="
+          isKhmer
+            ? 'ធ្វើបច្ចុប្បន្នភាព'
+            : 'Refresh news'
+        "
         @click="loadNews"
       >
         <svg
@@ -470,8 +481,14 @@ onUnmounted(() => {
         >
           <path d="M20 7v5h-5" />
           <path d="M4 17v-5h5" />
-          <path d="M6.1 8a7 7 0 0 1 11.5-2L20 12" />
-          <path d="M4 12l2.4 6A7 7 0 0 0 18 16" />
+
+          <path
+            d="M6.1 8a7 7 0 0 1 11.5-2L20 12"
+          />
+
+          <path
+            d="M4 12l2.4 6A7 7 0 0 0 18 16"
+          />
         </svg>
       </button>
 
@@ -481,19 +498,27 @@ onUnmounted(() => {
     <!-- CATEGORY TABS -->
     <!-- ================================== -->
 
-    <div class="mb-4 flex gap-2 overflow-x-auto pb-2">
+    <div
+      class="mb-4 flex gap-2
+             overflow-x-auto pb-2"
+    >
 
       <button
         v-for="category in categories"
         :key="category.id"
         type="button"
-        :aria-pressed="activeCategory === category.id"
+        :aria-pressed="
+          activeCategory === category.id
+        "
         :class="
           activeCategory === category.id
             ? 'border-blue-600 bg-blue-600 text-white'
             : 'border-gray-200 text-gray-600 hover:bg-gray-100 dark:border-zinc-700 dark:text-gray-400 dark:hover:bg-zinc-800'
         "
-        class="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-medium transition"
+        class="flex shrink-0 items-center gap-2
+               whitespace-nowrap rounded-lg
+               border px-3 py-2 text-xs
+               font-medium transition"
         @click="selectCategory(category.id)"
       >
         {{
@@ -504,7 +529,8 @@ onUnmounted(() => {
 
         <span
           v-if="categoryCounts[category.id]"
-          class="rounded-full bg-black/10 px-1.5 py-0.5 text-[10px]"
+          class="rounded-full bg-black/10
+                 px-1.5 py-0.5 text-[10px]"
         >
           {{ categoryCounts[category.id] }}
         </span>
@@ -517,30 +543,40 @@ onUnmounted(() => {
     <!-- LOADING SKELETON -->
     <!-- ================================== -->
 
-    <div v-if="loading" class="space-y-4">
+    <div
+      v-if="loading"
+      class="space-y-4"
+    >
 
       <div
         v-for="i in INITIAL_LIMIT"
         :key="i"
-        class="flex animate-pulse gap-3 sm:gap-4"
+        class="flex animate-pulse
+               gap-3 sm:gap-4"
       >
 
         <div
-          class="h-[72px] w-24 shrink-0 rounded-xl bg-gray-200 dark:bg-zinc-800 sm:h-24 sm:w-32"
+          class="h-[72px] w-24 shrink-0
+                 rounded-xl bg-gray-200
+                 dark:bg-zinc-800
+                 sm:h-24 sm:w-32"
         />
 
         <div class="flex-1 space-y-3">
 
           <div
-            class="h-3 w-1/3 rounded bg-gray-200 dark:bg-zinc-800"
+            class="h-3 w-1/3 rounded
+                   bg-gray-200 dark:bg-zinc-800"
           />
 
           <div
-            class="h-4 rounded bg-gray-200 dark:bg-zinc-800"
+            class="h-4 rounded
+                   bg-gray-200 dark:bg-zinc-800"
           />
 
           <div
-            class="h-3 w-2/3 rounded bg-gray-200 dark:bg-zinc-800"
+            class="h-3 w-2/3 rounded
+                   bg-gray-200 dark:bg-zinc-800"
           />
 
         </div>
@@ -564,7 +600,8 @@ onUnmounted(() => {
 
       <button
         type="button"
-        class="mt-3 rounded-lg bg-blue-500/10 px-4 py-2 text-sm text-blue-500"
+        class="mt-3 rounded-lg bg-blue-500/10
+               px-4 py-2 text-sm text-blue-500"
         @click="loadNews"
       >
         {{
@@ -582,7 +619,8 @@ onUnmounted(() => {
 
     <div
       v-else-if="!filteredNews.length"
-      class="py-12 text-center text-sm text-gray-500"
+      class="py-12 text-center
+             text-sm text-gray-500"
     >
 
       <svg
@@ -592,9 +630,17 @@ onUnmounted(() => {
         stroke="currentColor"
         stroke-width="1.5"
       >
-        <rect x="4" y="3" width="16" height="18" rx="2" />
+
+        <rect
+          x="4"
+          y="3"
+          width="16"
+          height="18"
+          rx="2"
+        />
 
         <path d="M8 7h8M8 11h8M8 15h5" />
+
       </svg>
 
       {{
@@ -611,68 +657,41 @@ onUnmounted(() => {
 
     <div
       v-else
-      class="divide-y divide-gray-200 dark:divide-zinc-700"
+      class="divide-y divide-gray-200
+             dark:divide-zinc-700"
     >
 
       <button
         v-for="article in visibleNews"
         :key="article._id"
         type="button"
-        class="group flex w-full items-start gap-3 py-4 text-left sm:gap-4"
+        class="group flex w-full items-start
+               gap-3 py-4 text-left sm:gap-4"
         @click="emit('select', article)"
       >
 
-        <!-- Thumbnail -->
+        <!-- Publisher image / SVG fallback -->
 
         <div
-          class="flex h-[72px] w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-100 dark:bg-zinc-800 sm:h-24 sm:w-32"
+          class="flex h-[72px] w-24 shrink-0
+                 items-center justify-center
+                 overflow-hidden rounded-xl
+                 bg-gray-100 dark:bg-zinc-800
+                 sm:h-24 sm:w-32"
         >
 
-          <img
-            v-if="hasImage(article)"
+          <NewsImage
             :src="article.image"
-            :alt="isKhmer ? article.titleKm || article.title : article.title"
+            :category="article.category"
+            :alt="
+              isKhmer
+                ? article.titleKm || article.title
+                : article.title
+            "
             loading="lazy"
-            class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-            @error="handleImageError(article._id)"
+            class="transition duration-300
+                   group-hover:scale-105"
           />
-
-          <div
-            v-else
-            class="flex flex-col items-center justify-center gap-1 text-gray-400"
-          >
-
-            <svg
-              class="h-6 w-6 opacity-70"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-            >
-
-              <rect
-                x="3"
-                y="3"
-                width="18"
-                height="18"
-                rx="2"
-              />
-
-              <circle
-                cx="8.5"
-                cy="8.5"
-                r="1.5"
-              />
-
-              <path d="m21 15-5-5L5 21" />
-
-            </svg>
-
-            <span class="text-[10px]">
-              CMM-FT
-            </span>
-
-          </div>
 
         </div>
 
@@ -682,16 +701,22 @@ onUnmounted(() => {
 
           <!-- Category and time -->
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div
+            class="flex flex-wrap
+                   items-center gap-2"
+          >
 
             <span
               :class="categoryClass(article.category)"
-              class="rounded-md px-2 py-1 text-[10px] font-semibold"
+              class="rounded-md px-2 py-1
+                     text-[10px] font-semibold"
             >
               {{ categoryLabel(article.category) }}
             </span>
 
-            <span class="text-[11px] text-gray-500">
+            <span
+              class="text-[11px] text-gray-500"
+            >
               {{ formatTime(article.publishedAt) }}
             </span>
 
@@ -700,7 +725,11 @@ onUnmounted(() => {
           <!-- Headline -->
 
           <h3
-            class="mt-2 line-clamp-3 text-sm font-semibold leading-relaxed transition group-hover:text-blue-500 sm:text-base"
+            class="mt-2 line-clamp-3
+                   text-sm font-semibold
+                   leading-relaxed transition
+                   group-hover:text-blue-500
+                   sm:text-base"
           >
             {{
               isKhmer
@@ -720,12 +749,12 @@ onUnmounted(() => {
               v-for="asset in getAffectedAssets(article)"
               :key="asset.symbol"
               :class="sentimentClass(asset.sentiment)"
-              class="rounded-md px-2 py-1 text-[10px] font-semibold sm:text-xs"
+              class="rounded-md px-2 py-1
+                     text-[10px] font-semibold
+                     sm:text-xs"
             >
-
               {{ asset.symbol }}
               {{ sentimentLabel(asset.sentiment) }}
-
             </span>
 
           </div>
@@ -733,10 +762,14 @@ onUnmounted(() => {
           <!-- Impact and publisher -->
 
           <div
-            class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]"
+            class="mt-2 flex flex-wrap
+                   items-center gap-x-2 gap-y-1
+                   text-[11px]"
           >
 
-            <span class="font-semibold text-red-500">
+            <span
+              class="font-semibold text-red-500"
+            >
               {{ getImpactLabel(article.impactLevel) }}
             </span>
 
@@ -762,13 +795,21 @@ onUnmounted(() => {
 
     <div
       v-if="!loading && canExpand"
-      class="mt-3 border-t border-gray-200 pt-4 dark:border-zinc-700"
+      class="mt-3 border-t border-gray-200
+             pt-4 dark:border-zinc-700"
     >
 
       <button
         type="button"
         :aria-expanded="expanded"
-        class="group flex w-full items-center justify-center gap-2 rounded-xl border border-blue-500/20 bg-blue-500/5 px-4 py-3 text-sm font-semibold text-blue-600 transition hover:bg-blue-500/10 dark:text-blue-400"
+        class="group flex w-full items-center
+               justify-center gap-2 rounded-xl
+               border border-blue-500/20
+               bg-blue-500/5 px-4 py-3
+               text-sm font-semibold
+               text-blue-600 transition
+               hover:bg-blue-500/10
+               dark:text-blue-400"
         @click="toggleReadMore"
       >
 
@@ -785,7 +826,8 @@ onUnmounted(() => {
         </span>
 
         <svg
-          class="h-4 w-4 transition-transform duration-300"
+          class="h-4 w-4 transition-transform
+                 duration-300"
           :class="{ 'rotate-180': expanded }"
           viewBox="0 0 24 24"
           fill="none"
@@ -807,7 +849,10 @@ onUnmounted(() => {
 
     <div
       v-if="!loading && news.length"
-      class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 pt-4 text-xs text-gray-500 dark:border-zinc-700"
+      class="mt-4 flex flex-wrap items-center
+             justify-between gap-2 border-t
+             border-gray-200 pt-4 text-xs
+             text-gray-500 dark:border-zinc-700"
     >
 
       <span>
@@ -822,7 +867,11 @@ onUnmounted(() => {
 
         <span
           class="h-1.5 w-1.5 rounded-full"
-          :class="error ? 'bg-amber-500' : 'bg-green-500'"
+          :class="
+            error
+              ? 'bg-amber-500'
+              : 'bg-green-500'
+          "
         />
 
         {{

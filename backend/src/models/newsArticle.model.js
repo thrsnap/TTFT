@@ -1,130 +1,212 @@
 
 import mongoose from 'mongoose'
 
-const affectedAssetSchema = new mongoose.Schema({
-  symbol: {
-    type: String,
-    required: true,
-    uppercase: true,
-    trim: true,
-  },
+// ==========================================
+// AFFECTED FINANCIAL ASSETS
+// ==========================================
 
-  sentiment: {
-    type: String,
-    enum: [
-      'bullish',
-      'bearish',
-      'neutral',
-      'uncertain',
-    ],
-    default: 'uncertain',
-  },
-}, { _id: false })
+const affectedAssetSchema =
+  new mongoose.Schema(
+    {
+      symbol: {
+        type: String,
+        required: true,
+        uppercase: true,
+        trim: true,
+      },
 
-const newsArticleSchema = new mongoose.Schema({
-  title: {
-    type: String,
-    required: true,
-  },
+      sentiment: {
+        type: String,
 
-  titleKm: {
-    type: String,
-    required: true,
-  },
+        enum: [
+          'bullish',
+          'bearish',
+          'neutral',
+          'uncertain',
+        ],
 
-  summaryEn: {
-    type: String,
-    default: '',
-  },
+        default: 'uncertain',
+      },
+    },
 
-  summaryKm: {
-    type: String,
-    default: '',
-  },
+    {
+      _id: false,
+    }
+  )
 
-  category: {
-    type: String,
-    enum: [
-      'world',
-      'gold',
-      'forex',
-      'crypto',
-      'technology',
-      'geopolitics',
-      'economy',
-      'cybersecurity',
-    ],
-    default: 'world',
-    index: true,
-  },
+// ==========================================
+// NEWS ARTICLE SCHEMA
+// ==========================================
 
-  image: {
-    type: String,
-    default: '',
-  },
+const newsArticleSchema =
+  new mongoose.Schema(
+    {
+      title: {
+        type: String,
+        required: true,
+      },
 
-  link: {
-    type: String,
-    required: true,
-    unique: true,
-  },
+      titleKm: {
+        type: String,
+        required: true,
+      },
 
-  source: {
-    type: String,
-    required: true,
-  },
+      summaryEn: {
+        type: String,
+        default: '',
+      },
 
-  publishedAt: {
-    type: Date,
-    default: null,
-    index: true,
-  },
+      summaryKm: {
+        type: String,
+        default: '',
+      },
 
-  impactLevel: {
-    type: String,
-    enum: ['high', 'medium', 'low', 'none'],
-    default: 'none',
-  },
+      category: {
+        type: String,
 
-  affectedAssets: {
-    type: [affectedAssetSchema],
-    default: [],
-  },
+        enum: [
+          'world',
+          'gold',
+          'forex',
+          'crypto',
+          'technology',
+          'geopolitics',
+          'economy',
+          'cybersecurity',
+        ],
 
-  reasonEn: {
-    type: String,
-    default: '',
-  },
+        default: 'world',
 
-  reasonKm: {
-    type: String,
-    default: '',
-  },
+        index: true,
+      },
 
-  breakingCandidate: {
-    type: Boolean,
-    default: false,
-  },
+      // ====================================
+      // NEWS IMAGE
+      // ====================================
 
-  verified: {
-    type: Boolean,
-    default: false,
-  },
+      image: {
+        type: String,
+        default: '',
+      },
 
-  status: {
-    type: String,
-    enum: ['draft', 'published', 'rejected'],
-    default: 'draft',
-    index: true,
-  },
+      imageSource: {
+        type: String,
 
-  analyzedAt: {
-    type: Date,
-    default: Date.now,
-  },
-}, {
-  timestamps: true,
-})
+        enum: [
+          '',
+          'rss',
+          'publisher',
+          'fallback',
+        ],
+
+        default: '',
+      },
+
+      // ====================================
+      // ARTICLE AND PUBLISHER LINKS
+      // ====================================
+
+      link: {
+        type: String,
+        required: true,
+        unique: true,
+      },
+
+      originalUrl: {
+        type: String,
+        default: '',
+      },
+
+      source: {
+        type: String,
+        required: true,
+      },
+
+      sourceUrl: {
+        type: String,
+        default: '',
+      },
+
+      publishedAt: {
+        type: Date,
+        default: null,
+        index: true,
+      },
+
+      // ====================================
+      // MARKET IMPACT ANALYSIS
+      // ====================================
+
+      impactLevel: {
+        type: String,
+
+        enum: [
+          'high',
+          'medium',
+          'low',
+          'none',
+        ],
+
+        default: 'none',
+      },
+
+      affectedAssets: {
+        type: [affectedAssetSchema],
+        default: [],
+      },
+
+      reasonEn: {
+        type: String,
+        default: '',
+      },
+
+      reasonKm: {
+        type: String,
+        default: '',
+      },
+
+      breakingCandidate: {
+        type: Boolean,
+        default: false,
+      },
+
+      // ====================================
+      // VERIFICATION
+      // ====================================
+
+      verified: {
+        type: Boolean,
+        default: false,
+      },
+
+      status: {
+        type: String,
+
+        enum: [
+          'draft',
+          'published',
+          'rejected',
+        ],
+
+        default: 'draft',
+
+        index: true,
+      },
+
+      analyzedAt: {
+        type: Date,
+        default: Date.now,
+      },
+    },
+
+    {
+      timestamps: true,
+    }
+  )
+
+// ==========================================
+// DATABASE INDEXES
+// ==========================================
 
 newsArticleSchema.index({
   status: 1,
@@ -136,5 +218,12 @@ newsArticleSchema.index({
   publishedAt: -1,
 })
 
+// ==========================================
+// EXPORT MODEL
+// ==========================================
+
 export default mongoose.models.NewsArticle ||
-  mongoose.model('NewsArticle', newsArticleSchema)
+  mongoose.model(
+    'NewsArticle',
+    newsArticleSchema
+  )

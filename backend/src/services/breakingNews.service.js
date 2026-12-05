@@ -17,12 +17,18 @@ import {
   screenNewsArticle,
   filterNewsCandidates,
   getBreakingPriority,
+  getPublisherKey,
 } from './newsVerification.service.js'
 
 import {
   getGeminiUsage,
   runWithGeminiService,
 } from './gemini.service.js'
+
+import {
+  enrichNewsImage,
+  getFallbackImage,
+} from './newsImage.service.js'
 
 const GEMINI_SERVICE = 'breaking-news'
 
@@ -366,6 +372,7 @@ function balanceCandidates(
 // SELECT NEW ARTICLES
 // ==========================================
 
+
 async function selectNewArticles(
   candidates,
   categoryOrder
@@ -389,7 +396,7 @@ async function selectNewArticles(
       ),
     },
   })
-    .select('title link')
+    .select('title link source sourceUrl createdAt')
     .lean()
 
   const existingTitles = new Set(
@@ -405,13 +412,34 @@ async function selectNewArticles(
   const seenTitles = new Set()
   const seenLinks = new Set()
 
-  const selected = []
+  const publisherCounts = new Map()
+  const recentPublisherCounts = new Map()
 
-  for (const article of balanced) {
-    if (selected.length >= getBatchSize()) {
-      break
+  const recentCutoff =
+    Date.now() - 60 * 60 * 1000
+
+  // Prefer publishers that have appeared
+  // less frequently during the past hour.
+
+  for (const article of recentArticles) {
+    if (
+      new Date(article.createdAt).getTime() <
+      recentCutoff
+    ) {
+      continue
     }
 
+    const publisher = getPublisherKey(article)
+
+    recentPublisherCounts.set(
+      publisher,
+      (recentPublisherCounts.get(publisher) || 0) + 1
+    )
+  }
+
+  const eligible = []
+
+  for (const article of balanced) {
     const normalized = normalizeTitle(
       article.title
     )
@@ -428,29 +456,147 @@ async function selectNewArticles(
       continue
     }
 
-    const exists = await NewsArticle.exists({
-      link: article.link,
-    })
-
-    if (exists) continue
-
     seenTitles.add(normalized)
     seenLinks.add(article.link)
 
-    selected.push(article)
+    eligible.push(article)
   }
 
-  console.log('[Breaking Discovery] Selection', {
-    received: candidates.length,
-    eligible: screened.length,
-    selected: selected.length,
+  // Preserve high-priority breaking events.
+  // Prefer publisher diversity within
+  // each priority group.
 
-    categories: selected.map(
-      article => article.discoveryCategory
-    ),
+  eligible.sort((a, b) => {
+    const priorityA = getBreakingPriority(a)
+    const priorityB = getBreakingPriority(b)
+
+    const highA = priorityA >= 80
+    const highB = priorityB >= 80
+
+    if (highA !== highB) {
+      return highA ? -1 : 1
+    }
+
+    const publisherA = getPublisherKey(a)
+    const publisherB = getPublisherKey(b)
+
+    const countA =
+      recentPublisherCounts.get(publisherA) || 0
+
+    const countB =
+      recentPublisherCounts.get(publisherB) || 0
+
+    return countA - countB
   })
 
+  const selected = []
+  const selectedLinks = new Set()
+
+  const MAX_PER_PUBLISHER = 2
+
+  // First pass: one article per publisher.
+  // Second pass: allow a second article.
+
+  for (const limit of [1, MAX_PER_PUBLISHER]) {
+    for (const article of eligible) {
+      if (selected.length >= getBatchSize()) {
+        break
+      }
+
+      if (selectedLinks.has(article.link)) {
+        continue
+      }
+
+      const publisher = getPublisherKey(article)
+
+      const count =
+        publisherCounts.get(publisher) || 0
+
+      if (count >= limit) {
+        continue
+      }
+
+      const exists = await NewsArticle.exists({
+        link: article.link,
+      })
+
+      if (exists) {
+        continue
+      }
+
+      publisherCounts.set(
+        publisher,
+        count + 1
+      )
+
+      selectedLinks.add(article.link)
+      selected.push(article)
+    }
+
+    if (selected.length >= getBatchSize()) {
+      break
+    }
+  }
+
+  console.log(
+    '[Breaking Discovery] Selection',
+    {
+      received: candidates.length,
+
+      eligible: screened.length,
+
+      selected: selected.length,
+
+      publishers:
+        Object.fromEntries(publisherCounts),
+
+      categories: selected.map(
+        article => article.discoveryCategory
+      ),
+    }
+  )
+
   return selected
+}
+
+
+// ==========================================
+// ENRICH NEWS IMAGE
+// ==========================================
+
+async function prepareArticleImage(article) {
+  try {
+    const enriched = await enrichNewsImage(
+      article
+    )
+
+    console.log(
+      '[Breaking Discovery] Image prepared',
+      {
+        source: enriched.source,
+        category: enriched.category,
+        imageSource: enriched.imageSource,
+      }
+    )
+
+    return enriched
+
+  } catch (error) {
+    console.warn(
+      '[Breaking Discovery] Image enrichment failed:',
+      error.message
+    )
+
+    return {
+      ...article,
+
+      image: getFallbackImage(
+        article.category
+      ),
+
+      imageSource: 'fallback',
+    }
+  }
 }
 
 // ==========================================
@@ -472,12 +618,19 @@ async function saveAnalyzedArticles(articles) {
         process.env.NEWS_AUTO_PUBLISH === 'true' &&
         screening.eligible
 
+      // Retrieve publisher image only for
+      // articles approved for publishing.
+
+      const enrichedArticle = canPublish
+        ? await prepareArticleImage(article)
+        : article
+
       // Remove temporary discovery metadata.
 
       const {
         discoveryCategory,
         ...articleToSave
-      } = article
+      } = enrichedArticle
 
       const result = await NewsArticle.updateOne(
         {
@@ -531,6 +684,9 @@ async function saveAnalyzedArticles(articles) {
               article.title,
 
             assets: article.affectedAssets,
+
+            imageSource:
+              enrichedArticle.imageSource,
           }
         )
       }
@@ -623,8 +779,7 @@ async function discoverBreakingNews() {
   })
 
   try {
-    // IMPORTANT:
-    // Associate this Gemini request with the
+    // Associate Gemini requests with the
     // Breaking News service quota.
 
     const analyzedArticles =
@@ -637,8 +792,47 @@ async function discoverBreakingNews() {
       markAttempted(article)
     }
 
+    // Preserve RSS publisher metadata before
+    // retrieving the original news image.
+
+    const originalArticles = new Map(
+      selected.map(article => [
+        article.link,
+        article,
+      ])
+    )
+
+    const articlesWithMetadata =
+      analyzedArticles.map(article => {
+        const original =
+          originalArticles.get(article.link)
+
+        return {
+          ...article,
+
+          sourceUrl:
+            original?.sourceUrl ||
+            article.sourceUrl ||
+            '',
+
+          image:
+            original?.image ||
+            article.image ||
+            '',
+
+          originalUrl:
+            original?.originalUrl ||
+            article.originalUrl ||
+            '',
+
+          discoveryCategory:
+            original?.discoveryCategory ||
+            article.discoveryCategory,
+        }
+      })
+
     const result = await saveAnalyzedArticles(
-      analyzedArticles
+      articlesWithMetadata
     )
 
     const stats = {
@@ -811,6 +1005,9 @@ export async function updateBreakingNews() {
               article.title,
 
             assets: getTargetAssets(article),
+
+            imageSource:
+              article.imageSource || '',
           }
         )
       }

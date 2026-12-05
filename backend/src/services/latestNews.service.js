@@ -12,6 +12,7 @@ import {
 import {
   filterNewsCandidates,
   screenNewsArticle,
+  getPublisherKey,
 } from './newsVerification.service.js'
 
 import {
@@ -19,7 +20,16 @@ import {
   runWithGeminiService,
 } from './gemini.service.js'
 
+import {
+  enrichNewsImage,
+  getFallbackImage,
+} from './newsImage.service.js'
+
 const GEMINI_SERVICE = 'latest-news'
+
+const MAX_PER_PUBLISHER = 2
+
+const PUBLISHER_HISTORY_HOURS = 1
 
 // ==========================================
 // NEWS SEARCH QUERIES
@@ -84,6 +94,7 @@ const NEWS_QUERIES = [
 ]
 
 let isRunning = false
+
 let nextQueryIndex = 0
 
 const attemptedArticles = new Map()
@@ -285,6 +296,7 @@ async function canUseGemini() {
 
 async function fetchLatestCandidates() {
   let fetched = 0
+
   let skipped = 0
 
   const articleGroups = []
@@ -335,7 +347,14 @@ async function fetchLatestCandidates() {
         `[Latest News] ${item.category}:`,
         {
           fetched: articles.length,
+
           eligible: screened.length,
+
+          publishers: [
+            ...new Set(
+              screened.map(getPublisherKey)
+            ),
+          ],
         }
       )
 
@@ -346,8 +365,6 @@ async function fetchLatestCandidates() {
       )
     }
   }
-
-  // Preserve category diversity.
 
   const candidates = interleaveArticles(
     articleGroups
@@ -362,12 +379,15 @@ async function fetchLatestCandidates() {
 
 // ==========================================
 // SELECT NEW UNIQUE ARTICLES
+// WITH PUBLISHER DIVERSITY
 // ==========================================
 
 async function selectNewArticles(candidates) {
   clearExpiredAttempts()
 
   let skipped = 0
+
+  const batchSize = getBatchSize()
 
   const recentArticles = await NewsArticle.find({
     createdAt: {
@@ -376,7 +396,9 @@ async function selectNewArticles(candidates) {
       ),
     },
   })
-    .select('title link')
+    .select(
+      'title link source sourceUrl createdAt status'
+    )
     .lean()
 
   const existingTitles = new Set(
@@ -391,16 +413,44 @@ async function selectNewArticles(candidates) {
     )
   )
 
-  const batchTitles = new Set()
-  const batchLinks = new Set()
+  const recentPublisherCounts = new Map()
 
-  const selected = []
+  const publisherCounts = new Map()
 
-  for (const article of candidates) {
-    if (selected.length >= getBatchSize()) {
-      break
+  const recentCutoff =
+    Date.now() -
+    PUBLISHER_HISTORY_HOURS * 60 * 60 * 1000
+
+  // Count articles published by each publisher
+  // during the previous hour.
+
+  for (const article of recentArticles) {
+    if (article.status !== 'published') {
+      continue
     }
 
+    if (
+      new Date(article.createdAt).getTime() <
+      recentCutoff
+    ) {
+      continue
+    }
+
+    const publisher = getPublisherKey(article)
+
+    recentPublisherCounts.set(
+      publisher,
+      (recentPublisherCounts.get(publisher) || 0) + 1
+    )
+  }
+
+  // Remove existing and attempted articles.
+
+  const eligible = []
+
+  const candidateLinks = new Set()
+
+  for (const article of candidates) {
     const normalized = normalizeTitle(
       article.title
     )
@@ -410,38 +460,201 @@ async function selectNewArticles(candidates) {
       !article.link ||
       existingTitles.has(normalized) ||
       existingLinks.has(article.link) ||
-      batchTitles.has(normalized) ||
-      batchLinks.has(article.link) ||
+      candidateLinks.has(article.link) ||
       attemptedArticles.has(article.link)
     ) {
       skipped++
       continue
     }
 
-    const exists = await NewsArticle.exists({
-      link: article.link,
-    })
+    candidateLinks.add(article.link)
 
-    if (exists) {
-      skipped++
-      continue
-    }
-
-    batchTitles.add(normalized)
-    batchLinks.add(article.link)
-
-    selected.push(article)
+    eligible.push(article)
   }
 
-  console.log('[Latest News] Selection', {
-    candidates: candidates.length,
-    selected: selected.length,
-    skipped,
+  // Prefer publishers that have appeared less
+  // frequently during the previous hour.
+
+  // Stable sorting preserves the original
+  // category ordering when counts are equal.
+
+  eligible.sort((a, b) => {
+    const publisherA = getPublisherKey(a)
+
+    const publisherB = getPublisherKey(b)
+
+    const countA =
+      recentPublisherCounts.get(publisherA) || 0
+
+    const countB =
+      recentPublisherCounts.get(publisherB) || 0
+
+    return countA - countB
   })
+
+  const selected = []
+
+  const selectedLinks = new Set()
+
+  const selectedTitles = new Set()
+
+  const rejectedLinks = new Set()
+
+  // First pass:
+  // Select one article per publisher.
+  //
+  // Second pass:
+  // Allow a maximum of two articles
+  // from each publisher.
+
+  for (const limit of [1, MAX_PER_PUBLISHER]) {
+    for (const article of eligible) {
+      if (selected.length >= batchSize) {
+        break
+      }
+
+      if (
+        selectedLinks.has(article.link) ||
+        rejectedLinks.has(article.link)
+      ) {
+        continue
+      }
+
+      const publisher = getPublisherKey(article)
+
+      const count =
+        publisherCounts.get(publisher) || 0
+
+      if (count >= limit) {
+        continue
+      }
+
+      const normalized = normalizeTitle(
+        article.title
+      )
+
+      if (selectedTitles.has(normalized)) {
+        rejectedLinks.add(article.link)
+
+        skipped++
+
+        continue
+      }
+
+      // Check articles outside the recent
+      // 48-hour database query.
+
+      const exists = await NewsArticle.exists({
+        link: article.link,
+      })
+
+      if (exists) {
+        rejectedLinks.add(article.link)
+
+        skipped++
+
+        continue
+      }
+
+      publisherCounts.set(
+        publisher,
+        count + 1
+      )
+
+      selectedLinks.add(article.link)
+
+      selectedTitles.add(normalized)
+
+      selected.push(article)
+    }
+
+    if (selected.length >= batchSize) {
+      break
+    }
+  }
+
+  const deferred =
+    eligible.length -
+    selected.length -
+    rejectedLinks.size
+
+  console.log(
+    '[Latest News] Selection',
+    {
+      candidates: candidates.length,
+
+      eligible: eligible.length,
+
+      selected: selected.length,
+
+      skipped,
+
+      deferred,
+
+      publisherLimit:
+        MAX_PER_PUBLISHER,
+
+      publishers:
+        Object.fromEntries(
+          publisherCounts
+        ),
+
+      recentPublishers:
+        Object.fromEntries(
+          recentPublisherCounts
+        ),
+    }
+  )
 
   return {
     selected,
     skipped,
+  }
+}
+
+// ==========================================
+// ENRICH ORIGINAL NEWS IMAGE
+// ==========================================
+
+async function prepareArticleImage(article) {
+  try {
+    const enriched = await enrichNewsImage(
+      article
+    )
+
+    console.log(
+      '[Latest News] Image prepared',
+      {
+        source: enriched.source,
+
+        category: enriched.category,
+
+        imageSource: enriched.imageSource,
+
+        image: enriched.image || '',
+
+        originalUrl:
+          enriched.originalUrl || '',
+      }
+    )
+
+    return enriched
+
+  } catch (error) {
+    console.warn(
+      '[Latest News] Image enrichment failed:',
+      error.message
+    )
+
+    return {
+      ...article,
+
+      image: getFallbackImage(
+        article.category
+      ),
+
+      imageSource: 'fallback',
+    }
   }
 }
 
@@ -451,9 +664,18 @@ async function selectNewArticles(candidates) {
 
 async function saveAnalyzedArticles(articles) {
   let saved = 0
+
   let published = 0
+
   let breakingCandidates = 0
+
   let skipped = 0
+
+  let publisherImages = 0
+
+  let rssImages = 0
+
+  let fallbackImages = 0
 
   for (const article of articles) {
     try {
@@ -465,6 +687,13 @@ async function saveAnalyzedArticles(articles) {
         process.env.NEWS_AUTO_PUBLISH === 'true' &&
         screening.eligible
 
+      // Retrieve the original publisher image
+      // before saving the published article.
+
+      const enrichedArticle = canPublish
+        ? await prepareArticleImage(article)
+        : article
+
       const result = await NewsArticle.updateOne(
         {
           link: article.link,
@@ -472,7 +701,7 @@ async function saveAnalyzedArticles(articles) {
 
         {
           $setOnInsert: {
-            ...article,
+            ...enrichedArticle,
 
             status: canPublish
               ? 'published'
@@ -487,11 +716,14 @@ async function saveAnalyzedArticles(articles) {
 
         {
           upsert: true,
+
+          runValidators: true,
         }
       )
 
       if (result.upsertedCount === 0) {
         skipped++
+
         continue
       }
 
@@ -500,9 +732,33 @@ async function saveAnalyzedArticles(articles) {
       if (canPublish) {
         published++
 
+        switch (enrichedArticle.imageSource) {
+          case 'publisher':
+            publisherImages++
+            break
+
+          case 'rss':
+            rssImages++
+            break
+
+          case 'fallback':
+            fallbackImages++
+            break
+        }
+
         console.log(
           '[Latest News] Published:',
-          article.titleKm || article.title
+          {
+            title:
+              article.titleKm ||
+              article.title,
+
+            publisher:
+              enrichedArticle.source,
+
+            imageSource:
+              enrichedArticle.imageSource || '',
+          }
         )
 
       } else {
@@ -540,9 +796,18 @@ async function saveAnalyzedArticles(articles) {
 
   return {
     saved,
+
     published,
+
     breakingCandidates,
+
     skipped,
+
+    publisherImages,
+
+    rssImages,
+
+    fallbackImages,
   }
 }
 
@@ -552,27 +817,46 @@ async function saveAnalyzedArticles(articles) {
 
 export async function updateLatestNews() {
   if (isRunning) {
-    return { skipped: true }
+    return {
+      skipped: true,
+    }
   }
 
-  if (process.env.NEWS_AI_ENABLED !== 'true') {
-    return { disabled: true }
+  if (
+    process.env.NEWS_AI_ENABLED !== 'true'
+  ) {
+    return {
+      disabled: true,
+    }
   }
 
   isRunning = true
 
   let fetched = 0
+
   let skipped = 0
 
   let selected = []
 
   const emptyResult = {
     fetched: 0,
+
     analyzed: 0,
+
     saved: 0,
+
     published: 0,
+
     breakingCandidates: 0,
+
     skipped: 0,
+
+    publisherImages: 0,
+
+    rssImages: 0,
+
+    fallbackImages: 0,
+
     geminiRequests: 0,
   }
 
@@ -591,6 +875,7 @@ export async function updateLatestNews() {
       await fetchLatestCandidates()
 
     fetched = collection.fetched
+
     skipped = collection.skipped
 
     const selection =
@@ -609,7 +894,9 @@ export async function updateLatestNews() {
 
       return {
         ...emptyResult,
+
         fetched,
+
         skipped,
       }
     }
@@ -619,7 +906,9 @@ export async function updateLatestNews() {
     if (!(await canUseGemini())) {
       return {
         ...emptyResult,
+
         fetched,
+
         skipped,
       }
     }
@@ -628,21 +917,27 @@ export async function updateLatestNews() {
       '[Latest News] Batch request',
       {
         service: GEMINI_SERVICE,
+
         articles: selected.length,
+
         geminiRequests: 1,
+
+        publishers: selected.map(
+          article => getPublisherKey(article)
+        ),
       }
     )
 
     let analyzedArticles
 
     try {
-      // IMPORTANT:
-      // Associate this Gemini request with the
-      // Latest News service quota.
+      // Associate Gemini requests with
+      // the Latest News service quota.
 
       analyzedArticles =
         await runWithGeminiService(
           GEMINI_SERVICE,
+
           () => analyzeNewsBatch(selected)
         )
 
@@ -660,7 +955,8 @@ export async function updateLatestNews() {
         )
 
       } else {
-        // Avoid repeatedly processing failed responses.
+        // Avoid repeatedly processing
+        // failed responses.
 
         for (const article of selected) {
           markAttempted(article)
@@ -674,9 +970,13 @@ export async function updateLatestNews() {
 
       return {
         ...emptyResult,
+
         fetched,
+
         skipped,
+
         batchAttempts: 1,
+
         error: error.message,
       }
     }
@@ -688,29 +988,93 @@ export async function updateLatestNews() {
       markAttempted(article)
     }
 
-    skipped +=
+    skipped += Math.max(
+      0,
       selected.length -
       analyzedArticles.length
+    )
+
+    // Preserve original RSS metadata.
+    // Never allow AI to replace publisher
+    // URLs or image URLs.
+
+    const originalArticles = new Map(
+      selected.map(article => [
+        article.link,
+        article,
+      ])
+    )
+
+    const articlesWithMetadata = []
+
+    for (const article of analyzedArticles) {
+      const original =
+        originalArticles.get(article.link)
+
+      if (!original) {
+        skipped++
+
+        console.warn(
+          '[Latest News] Unmatched analyzed article'
+        )
+
+        continue
+      }
+
+      articlesWithMetadata.push({
+        ...article,
+
+        source:
+          original.source,
+
+        link:
+          original.link,
+
+        publishedAt:
+          original.publishedAt,
+
+        sourceUrl:
+          original.sourceUrl || '',
+
+        image:
+          original.image || '',
+
+        originalUrl:
+          original.originalUrl || '',
+      })
+    }
 
     const result =
       await saveAnalyzedArticles(
-        analyzedArticles
+        articlesWithMetadata
       )
 
     const stats = {
       fetched,
 
-      analyzed: analyzedArticles.length,
+      analyzed:
+        analyzedArticles.length,
 
-      saved: result.saved,
+      saved:
+        result.saved,
 
-      published: result.published,
+      published:
+        result.published,
 
       breakingCandidates:
         result.breakingCandidates,
 
       skipped:
         skipped + result.skipped,
+
+      publisherImages:
+        result.publisherImages,
+
+      rssImages:
+        result.rssImages,
+
+      fallbackImages:
+        result.fallbackImages,
 
       geminiRequests: 1,
     }
