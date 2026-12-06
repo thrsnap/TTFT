@@ -6,7 +6,6 @@ import mongoose from 'mongoose'
 import User from './src/models/user.model.js'
 import Payment from './src/models/payment.model.js'
 import PushSubscription from './src/models/pushSubscription.model.js'
-import EconomicEvent from './src/models/economicEvent.model.js'
 import NewsArticle from './src/models/newsArticle.model.js'
 
 // Signal Expiry Email Service
@@ -21,12 +20,6 @@ import {
   startNewsScheduler,
 } from './src/jobs/newsScheduler.js'
 
-// Economic Calendar Scheduler
-
-import {
-  startCalendarScheduler,
-} from './src/jobs/calendarScheduler.js'
-
 // Automatic News Image Recovery
 
 import {
@@ -40,9 +33,7 @@ import {
 async function startServer() {
   try {
 
-    // ======================================
-    // VALIDATE ENVIRONMENT VARIABLES
-    // ======================================
+    // Validate environment variables
 
     for (const name of [
       'MONGODB_URI',
@@ -59,9 +50,7 @@ async function startServer() {
       }
     }
 
-    // ======================================
-    // VALIDATE SERVER PORT
-    // ======================================
+    // Validate server port
 
     const port = Number(
       process.env.PORT || 5000
@@ -77,9 +66,7 @@ async function startServer() {
       )
     }
 
-    // ======================================
-    // CONNECT MONGODB
-    // ======================================
+    // Connect MongoDB
 
     await mongoose.connect(
       process.env.MONGODB_URI,
@@ -88,27 +75,16 @@ async function startServer() {
       }
     )
 
-    // ======================================
-    // INITIALIZE DATABASE INDEXES
-    // ======================================
+    // Initialize database indexes
 
     await User.init()
     await Payment.init()
     await PushSubscription.init()
-
-    // Economic Calendar indexes
-
-    await EconomicEvent.init()
-
-    // News Article and Image Recovery indexes
-
     await NewsArticle.init()
 
     console.log('MongoDB connected')
 
-    // ======================================
-    // INITIALIZE EXPRESS AND REDIS
-    // ======================================
+    // Initialize Express and Redis
 
     const { default: app } =
       await import('./src/app.js')
@@ -118,9 +94,7 @@ async function startServer() {
       process.version
     )
 
-    // ======================================
-    // START HTTP SERVER
-    // ======================================
+    // Start HTTP server
 
     const server = app.listen(
       port,
@@ -130,18 +104,13 @@ async function startServer() {
           `API listening on port ${port}`
         )
 
-        // Existing Signal Expiry Email Service
+        // Signal Expiry Email Service
 
         startSignalExpiryEmails()
 
-        // Existing Breaking News and
-        // Latest Articles
+        // Breaking News and Latest Articles
 
         startNewsScheduler()
-
-        // Automatic Economic Calendar
-
-        startCalendarScheduler()
 
         // Automatic News Image Recovery
 
@@ -149,9 +118,7 @@ async function startServer() {
       }
     )
 
-    // ======================================
-    // SERVER ERROR HANDLING
-    // ======================================
+    // Server error handling
 
     server.on('error', error => {
       console.error(
