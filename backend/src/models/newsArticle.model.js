@@ -103,6 +103,36 @@ const newsArticleSchema =
       },
 
       // ====================================
+      // AUTOMATIC IMAGE RECOVERY
+      // ====================================
+
+      imageRecoveryAttempts: {
+        type: Number,
+        default: 0,
+        min: 0,
+      },
+
+      imageRecoveryLastAt: {
+        type: Date,
+        default: null,
+      },
+
+      imageRecoveryNextAt: {
+        type: Date,
+        default: null,
+      },
+
+      imageRecoveryLastError: {
+        type: String,
+        default: '',
+      },
+
+      imageRecoveredAt: {
+        type: Date,
+        default: null,
+      },
+
+      // ====================================
       // ARTICLE AND PUBLISHER LINKS
       // ====================================
 
@@ -215,6 +245,14 @@ newsArticleSchema.index({
 
 newsArticleSchema.index({
   category: 1,
+  publishedAt: -1,
+})
+
+// Automatic image recovery index
+
+newsArticleSchema.index({
+  status: 1,
+  imageRecoveryNextAt: 1,
   publishedAt: -1,
 })
 
