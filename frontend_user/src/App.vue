@@ -45,7 +45,7 @@ const quickLinks = [
   { label: 'Home', path: '/' },
   { label: 'Academy', path: '/academy' },
   { label: 'News', path: '/news' },
-  { label: 'Calendar', path: '/carlendar'},
+  { label: 'Calendar', path: '/calendar'},
   { label: 'Signal', path: '/signal'},
   { label: 'Collaborate', path: '/collaborate' },
   { label: 'Support', path: '/getsupport' },
