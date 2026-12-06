@@ -131,17 +131,16 @@ const navLinks = [
     label: 'nav.trader-post',
     icon: faBoltLightning,
   },
-
-  {
-    to: '/getsupport',
-    label: 'nav.support',
-    icon: faHeadset,
-  },
-
   {
     to: '/collaborate',
     label: 'nav.collaborate',
     icon: faHandshake,
+  },
+  
+  {
+    to: '/getsupport',
+    label: 'nav.support',
+    icon: faHeadset,
   },
 
   {
