@@ -43,9 +43,10 @@ function localizedPath(path) {
 
 const quickLinks = [
   { label: 'Home', path: '/' },
-  { label: 'News', path: '/news' },
   { label: 'Academy', path: '/academy' },
-  { label: 'Analysis', path: '/analysis' },
+  { label: 'News', path: '/news' },
+  { label: 'Calendar', path: '/carlendar'},
+  { label: 'Signal', path: '/signal'},
   { label: 'Collaborate', path: '/collaborate' },
   { label: 'Support', path: '/getsupport' },
   { label: 'About', path: '/about' },
