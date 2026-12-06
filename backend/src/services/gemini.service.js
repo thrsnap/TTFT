@@ -342,7 +342,7 @@ async function reserveRequest(service) {
     },
 
     {
-      new: true,
+      returnDocument: 'after',
     }
   )
 

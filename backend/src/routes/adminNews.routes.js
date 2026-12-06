@@ -263,7 +263,7 @@ router.patch('/:id/reject', async (req, res) => {
         },
       },
       {
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
       }
     )
