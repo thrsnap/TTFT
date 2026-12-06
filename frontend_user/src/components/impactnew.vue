@@ -1,5 +1,8 @@
+
 <template>
-  <section aria-labelledby="calendar-title" class="mt-12 min-w-0 max-w-full overflow-hidden rounded-xl
+  <section
+    aria-labelledby="calendar-title"
+    class="mt-12 min-w-0 max-w-full overflow-hidden rounded-xl
            border border-(--border-color)
            bg-(--surface-bg) text-(--text-color)
            transition-colors duration-300
@@ -7,32 +10,44 @@
            max-[600px]:mt-8
            max-[480px]:mt-6
            max-[414px]:mt-5
-           max-[320px]:mt-4">
+           max-[320px]:mt-4"
+  >
+
     <!-- Heading -->
-    <header class="border-b border-(--border-color) p-5 sm:p-6
+
+    <header
+      class="border-b border-(--border-color) p-5 sm:p-6
              max-[768px]:p-5
              max-[600px]:p-4
              max-[480px]:p-3.5
              max-[414px]:p-3
-             max-[320px]:p-2.5">
-      <h2 id="calendar-title" class="text-2xl font-bold
+             max-[320px]:p-2.5"
+    >
+      <h2
+        id="calendar-title"
+        class="text-2xl font-bold
                max-[768px]:text-[22px]
                max-[600px]:text-xl
                max-[480px]:text-lg
                max-[414px]:text-[17px]
-               max-[320px]:text-base">
+               max-[320px]:text-base"
+      >
         Economic Calendar
       </h2>
 
-      <p class="mt-2 text-sm leading-6 text-(--muted-color)
-               max-[480px]:text-xs max-[480px]:leading-5">
+      <p
+        class="mt-2 text-sm leading-6 text-(--muted-color)
+               max-[480px]:text-xs max-[480px]:leading-5"
+      >
         Daily economic events and their expected market impact.
         Events are managed by CMM-FT; unavailable values appear as —.
       </p>
     </header>
 
     <!-- Date navigation -->
-    <div class="flex flex-wrap items-center justify-between gap-4
+
+    <div
+      class="flex flex-wrap items-center justify-between gap-4
              bg-[#335c48] px-4 py-3 text-white
              transition-colors duration-300
              in-[.ligh-mode]:bg-blue-100
@@ -41,46 +56,79 @@
              max-[600px]:gap-3
              max-[480px]:px-3
              max-[414px]:gap-2.5
-             max-[320px]:px-2">
-      <div class="flex min-w-0 items-center gap-3
+             max-[320px]:px-2"
+    >
+      <div
+        class="flex min-w-0 items-center gap-3
                max-[768px]:justify-between
                max-[480px]:gap-2
-               max-[320px]:gap-1">
-        <button type="button" aria-label="Previous day" class="shrink-0 cursor-pointer rounded-lg
+               max-[320px]:gap-1"
+      >
+
+        <!-- Previous day -->
+
+        <button
+          type="button"
+          aria-label="Previous day"
+          class="shrink-0 cursor-pointer rounded-lg
                  bg-white/10 px-3 py-2 transition-colors
                  hover:bg-white/20
                  in-[.ligh-mode]:bg-blue-200
-                 in-[.ligh-mode]:hover:bg-blue-300" @click="changeDay(-1)">
+                 in-[.ligh-mode]:hover:bg-blue-300"
+          @click="changeDay(-1)"
+        >
           ←
         </button>
 
+        <!-- Selected date -->
+
         <div class="min-w-0 text-center">
-          <p class="text-sm font-bold sm:text-base
+          <p
+            class="text-sm font-bold sm:text-base
                    max-[600px]:text-sm
                    max-[414px]:text-[13px]
-                   max-[320px]:text-xs">
+                   max-[320px]:text-xs"
+          >
             {{ selectedDateLabel }}
           </p>
 
-          <p v-if="followToday" class="mt-1 text-xs text-blue-100
+          <p
+            v-if="followToday"
+            class="mt-1 text-xs text-blue-100
                    in-[.ligh-mode]:text-blue-700
-                   max-[414px]:text-[11px]">
+                   max-[414px]:text-[11px]"
+          >
             Following today automatically
           </p>
         </div>
 
-        <button type="button" aria-label="Next day" class="shrink-0 cursor-pointer rounded-lg
+        <!-- Next day -->
+
+        <button
+          type="button"
+          aria-label="Next day"
+          class="shrink-0 cursor-pointer rounded-lg
                  bg-white/10 px-3 py-2 transition-colors
                  hover:bg-white/20
                  in-[.ligh-mode]:bg-blue-200
-                 in-[.ligh-mode]:hover:bg-blue-300" @click="changeDay(1)">
+                 in-[.ligh-mode]:hover:bg-blue-300"
+          @click="changeDay(1)"
+        >
           →
         </button>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2
-               max-[768px]:w-full">
-        <input type="date" :value="selectedDate" aria-label="Select event date" class="min-w-0 cursor-pointer rounded-lg
+      <!-- Date picker and Today button -->
+
+      <div
+        class="flex flex-wrap items-center gap-2
+               max-[768px]:w-full"
+      >
+        <input
+          type="date"
+          :value="selectedDate"
+          aria-label="Select event date"
+          class="min-w-0 cursor-pointer rounded-lg
                  border border-(--border-color)
                  bg-(--input-bg) px-3 py-2
                  text-sm text-(--text-color)
@@ -88,96 +136,129 @@
                  max-[768px]:flex-1
                  max-[600px]:text-base
                  max-[414px]:px-2
-                 max-[320px]:w-0" @change="selectDate($event.target.value)" />
+                 max-[320px]:w-0"
+          @change="selectDate($event.target.value)"
+        />
 
-        <button type="button" :aria-pressed="followToday" :class="followToday
-          ? 'bg-white text-blue-900 in-[.ligh-mode]:bg-blue-700 in-[.ligh-mode]:text-white'
-          : 'bg-white/10 text-white hover:bg-white/20 in-[.ligh-mode]:bg-blue-200 in-[.ligh-mode]:text-blue-950 in-[.ligh-mode]:hover:bg-blue-300'
-          " class="shrink-0 cursor-pointer rounded-lg px-4 py-2
+        <button
+          type="button"
+          :aria-pressed="followToday"
+          :class="
+            followToday
+              ? 'bg-white text-blue-900 in-[.ligh-mode]:bg-blue-700 in-[.ligh-mode]:text-white'
+              : 'bg-white/10 text-white hover:bg-white/20 in-[.ligh-mode]:bg-blue-200 in-[.ligh-mode]:text-blue-950 in-[.ligh-mode]:hover:bg-blue-300'
+          "
+          class="shrink-0 cursor-pointer rounded-lg px-4 py-2
                  text-sm font-semibold transition-colors
                  max-[414px]:px-3
-                 max-[320px]:px-2.5" @click="goToToday">
+                 max-[320px]:px-2.5"
+          @click="goToToday"
+        >
           Today
         </button>
       </div>
     </div>
 
     <!-- Refresh -->
-    <div class="flex justify-end border-b border-(--border-color) px-4 py-2">
-      <button type="button" :disabled="loading" class="cursor-pointer text-sm text-(--muted-color) disabled:opacity-50"
-        @click="fetchEvents">
+
+    <div
+      class="flex justify-end border-b
+             border-(--border-color) px-4 py-2"
+    >
+      <button
+        type="button"
+        :disabled="loading"
+        class="cursor-pointer text-sm
+               text-(--muted-color) disabled:opacity-50"
+        @click="fetchEvents()"
+      >
         {{ loading ? 'Loading…' : 'Refresh events' }}
       </button>
     </div>
 
     <!-- Impact legend -->
-    <div class="flex flex-wrap items-center gap-4
+
+    <div
+      class="flex flex-wrap items-center gap-4
              border-b border-(--border-color)
              px-4 py-3 text-xs text-(--muted-color)
              max-[768px]:gap-3
              max-[600px]:gap-2.5
              max-[480px]:px-3
              max-[414px]:gap-2
-             max-[320px]:px-2">
+             max-[320px]:px-2"
+    >
       <span class="inline-flex items-center gap-2">
-        <span aria-hidden="true" class="h-3 w-4 shrink-0 rounded-sm bg-red-500"></span>
+        <span
+          aria-hidden="true"
+          class="h-3 w-4 shrink-0 rounded-sm bg-red-500"
+        />
         High impact
       </span>
 
       <span class="inline-flex items-center gap-2">
-        <span aria-hidden="true" class="h-3 w-4 shrink-0 rounded-sm bg-orange-400"></span>
+        <span
+          aria-hidden="true"
+          class="h-3 w-4 shrink-0 rounded-sm bg-orange-400"
+        />
         Medium impact
       </span>
 
       <span class="inline-flex items-center gap-2">
-        <span aria-hidden="true" class="h-3 w-4 shrink-0 rounded-sm bg-yellow-400"></span>
+        <span
+          aria-hidden="true"
+          class="h-3 w-4 shrink-0 rounded-sm bg-yellow-400"
+        />
         Low impact
       </span>
 
-      <span class="ml-auto max-[600px]:ml-0 max-[600px]:w-full" :class="isWeekend
-        ? 'text-yellow-400 in-[.ligh-mode]:text-amber-700'
-        : 'text-(--muted-color)'
-        ">
-        {{ dailyEvents.length }} events{{ isWeekend ? ' · Weekend' : '' }}
+      <span
+        class="ml-auto max-[600px]:ml-0 max-[600px]:w-full"
+        :class="
+          isWeekend
+            ? 'text-yellow-400 in-[.ligh-mode]:text-amber-700'
+            : 'text-(--muted-color)'
+        "
+      >
+        {{
+          loading
+            ? 'Loading events...'
+            : `${dailyEvents.length} events${isWeekend ? ' · Weekend' : ''}`
+        }}
       </span>
     </div>
 
-    <!-- Loading -->
-    <p v-if="stale" role="status" class="border-b border-(--border-color) px-4 py-3 text-sm text-amber-500">
+    <!-- Stale data warning -->
+
+    <p
+      v-if="stale"
+      role="status"
+      class="border-b border-(--border-color)
+             px-4 py-3 text-sm text-amber-500"
+    >
       Showing the last successful update for this date.
       {{ errorMessage }}
     </p>
 
-    <div v-if="loading" role="status" class="px-4 py-10 text-center text-(--muted-color)">
-      Loading economic events...
-    </div>
+    <!-- ===================================== -->
+    <!-- SKELETON LOADING                      -->
+    <!-- ===================================== -->
 
-    <!-- Error -->
-    <div v-else-if="errorMessage && !stale" role="alert" class="px-4 py-8 text-center">
-      <p class="text-red-500">{{ errorMessage }}</p>
+    <div
+      v-if="loading"
+      role="status"
+      aria-label="Loading economic events"
+      aria-busy="true"
+      class="w-full min-w-0 overflow-x-auto"
+    >
+      <span class="sr-only">
+        Loading economic events...
+      </span>
 
-      <button type="button" class="mt-3 cursor-pointer rounded-lg bg-indigo-600
-               px-4 py-2 text-sm text-white hover:bg-indigo-500" @click="fetchEvents">
-        Retry
-      </button>
-    </div>
-
-    <!-- Weekend -->
-    <div v-else-if="isWeekend && dailyEvents.length === 0" class="px-4 py-12 text-center text-(--muted-color)">
-      <p class="font-semibold">Bank Holiday</p>
-
-      <p class="mt-2 text-sm">
-        No events have been added for this weekend date.
-      </p>
-    </div>
-
-    <!-- Events -->
-    <div v-else tabindex="0" role="region" aria-label="Daily economic events" class="w-full min-w-0 overflow-x-auto
-             [scrollbar-color:#6366f1_var(--surface-bg)]
-             focus-visible:outline-2
-             focus-visible:-outline-offset-2
-             focus-visible:outline-indigo-500">
-      <table class="w-full min-w-[800px] border-collapse text-sm
+      <table
+        aria-hidden="true"
+        class="w-full min-w-[800px]
+               border-collapse text-sm
                max-[768px]:min-w-[740px]
                max-[768px]:[&_th]:px-3
                max-[768px]:[&_td]:px-3
@@ -190,15 +271,190 @@
                max-[414px]:min-w-[640px]
                max-[320px]:min-w-[620px]
                max-[320px]:[&_th]:px-2
-               max-[320px]:[&_td]:px-2">
+               max-[320px]:[&_td]:px-2"
+      >
+        <thead
+          class="bg-(--input-bg)
+                 text-(--muted-color)"
+        >
+          <tr>
+            <th
+              class="border-r border-(--border-color)
+                     px-4 py-3 text-left font-medium"
+            >
+              Time
+            </th>
+
+            <th class="px-4 py-3 text-center font-medium">
+              Currency
+            </th>
+
+            <th class="px-4 py-3 text-center font-medium">
+              Impact
+            </th>
+
+            <th class="px-4 py-3 text-left font-medium">
+              Event
+            </th>
+
+            <th class="px-4 py-3 text-right font-medium">
+              Actual
+            </th>
+
+            <th class="px-4 py-3 text-right font-medium">
+              Forecast
+            </th>
+
+            <th class="px-4 py-3 text-right font-medium">
+              Previous
+            </th>
+          </tr>
+        </thead>
+
+        <!-- Skeleton rows -->
+
+        <tbody>
+          <tr
+            v-for="row in 6"
+            :key="row"
+            class="border-b border-(--border-color)
+                   bg-(--surface-bg)"
+          >
+
+            <!-- Time -->
+
+            <td
+              class="border-r border-(--border-color)
+                     px-4 py-4"
+            >
+              <div class="calendar-skeleton h-3.5 w-16" />
+            </td>
+
+            <!-- Currency -->
+
+            <td class="px-4 py-4">
+              <div class="calendar-skeleton mx-auto h-3.5 w-9" />
+            </td>
+
+            <!-- Impact -->
+
+            <td class="px-4 py-4">
+              <div class="calendar-skeleton mx-auto h-3.5 w-4" />
+            </td>
+
+            <!-- Event -->
+
+            <td class="px-4 py-4">
+              <div
+                class="calendar-skeleton h-3.5"
+                :class="row % 2 === 0 ? 'w-36' : 'w-48'"
+              />
+            </td>
+
+            <!-- Actual -->
+
+            <td class="px-4 py-4">
+              <div class="calendar-skeleton ml-auto h-3.5 w-10" />
+            </td>
+
+            <!-- Forecast -->
+
+            <td class="px-4 py-4">
+              <div class="calendar-skeleton ml-auto h-3.5 w-10" />
+            </td>
+
+            <!-- Previous -->
+
+            <td class="px-4 py-4">
+              <div class="calendar-skeleton ml-auto h-3.5 w-10" />
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Error -->
+
+    <div
+      v-else-if="errorMessage && !stale"
+      role="alert"
+      class="px-4 py-8 text-center"
+    >
+      <p class="text-red-500">
+        {{ errorMessage }}
+      </p>
+
+      <button
+        type="button"
+        class="mt-3 cursor-pointer rounded-lg bg-indigo-600
+               px-4 py-2 text-sm text-white hover:bg-indigo-500"
+        @click="fetchEvents()"
+      >
+        Retry
+      </button>
+    </div>
+
+    <!-- Weekend -->
+
+    <div
+      v-else-if="isWeekend && dailyEvents.length === 0"
+      class="px-4 py-12 text-center text-(--muted-color)"
+    >
+      <p class="font-semibold">
+        Bank Holiday
+      </p>
+
+      <p class="mt-2 text-sm">
+        No events have been added for this weekend date.
+      </p>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- ECONOMIC EVENTS                       -->
+    <!-- ===================================== -->
+
+    <div
+      v-else
+      tabindex="0"
+      role="region"
+      aria-label="Daily economic events"
+      class="w-full min-w-0 overflow-x-auto
+             [scrollbar-color:#6366f1_var(--surface-bg)]
+             focus-visible:outline-2
+             focus-visible:-outline-offset-2
+             focus-visible:outline-indigo-500"
+    >
+      <table
+        class="w-full min-w-[800px] border-collapse text-sm
+               max-[768px]:min-w-[740px]
+               max-[768px]:[&_th]:px-3
+               max-[768px]:[&_td]:px-3
+               max-[600px]:min-w-[700px]
+               max-[600px]:[&_td]:py-3
+               max-[480px]:min-w-[660px]
+               max-[480px]:text-xs
+               max-[480px]:[&_th]:px-2.5
+               max-[480px]:[&_td]:px-2.5
+               max-[414px]:min-w-[640px]
+               max-[320px]:min-w-[620px]
+               max-[320px]:[&_th]:px-2
+               max-[320px]:[&_td]:px-2"
+      >
         <caption class="sr-only">
           Economic events for {{ selectedDateLabel }}.
           Times shown in {{ timeZone }}.
         </caption>
 
-        <thead class="bg-(--input-bg) text-(--muted-color)">
+        <thead
+          class="bg-(--input-bg) text-(--muted-color)"
+        >
           <tr>
-            <th scope="col" class="border-r border-(--border-color) px-4 py-3 text-left font-medium">
+            <th
+              scope="col"
+              class="border-r border-(--border-color)
+                     px-4 py-3 text-left font-medium"
+            >
               Time
             </th>
 
@@ -229,63 +485,122 @@
         </thead>
 
         <tbody>
-          <tr v-for="(event, index) in dailyEvents" :key="event.id" class="border-b border-(--border-color)
+          <tr
+            v-for="(event, index) in dailyEvents"
+            :key="event.id"
+            class="border-b border-(--border-color)
                    bg-(--surface-bg)
                    transition-colors duration-300
-                   hover:bg-(--hover-bg)">
-            <td v-if="timeRowSpan(index) > 0" :rowspan="timeRowSpan(index)" class="border-r border-(--border-color)
-         whitespace-nowrap bg-(--surface-bg)
-         px-4 py-4 align-top tabular-nums">
-              <span class="transition-opacity duration-300" :class="{ 'opacity-40': isPastEvent(event.scheduledAt) }">
+                   hover:bg-(--hover-bg)"
+          >
+
+            <!-- Time -->
+
+            <td
+              v-if="timeRowSpan(index) > 0"
+              :rowspan="timeRowSpan(index)"
+              class="border-r border-(--border-color)
+                     whitespace-nowrap bg-(--surface-bg)
+                     px-4 py-4 align-top tabular-nums"
+            >
+              <span
+                class="transition-opacity duration-300"
+                :class="{
+                  'opacity-40': isPastEvent(event.scheduledAt)
+                }"
+              >
                 {{ formatTime(event.scheduledAt) }}
               </span>
             </td>
+
+            <!-- Currency -->
 
             <td class="px-4 py-4 text-center font-semibold">
               {{ event.currency }}
             </td>
 
+            <!-- Impact -->
+
             <td class="px-4 py-4 text-center">
-              <span :title="`${event.impact} impact`" aria-hidden="true" class="inline-block h-3.5 w-4 rounded-sm"
-                :class="impactColors[event.impact]"></span>
+              <span
+                :title="`${event.impact} impact`"
+                aria-hidden="true"
+                class="inline-block h-3.5 w-4 rounded-sm"
+                :class="impactColors[event.impact]"
+              />
 
               <span class="sr-only">
                 {{ event.impact }} impact
               </span>
             </td>
 
+            <!-- Event name -->
+
             <td class="px-4 py-4 font-medium">
               {{ event.title }}
 
-              <span v-if="event.status === 'cancelled'" class="ml-2 text-xs text-red-500">
+              <span
+                v-if="event.status === 'cancelled'"
+                class="ml-2 text-xs text-red-500"
+              >
                 (Cancelled)
               </span>
             </td>
 
-            <td class="px-4 py-4 text-right tabular-nums" :class="valueColor(event.actual)">
-              <span v-if="isActualLoading(event)" role="status" class="inline-flex items-center justify-end">
-                <span aria-hidden="true" class="h-4 w-4 animate-spin rounded-full
-             border-2 border-indigo-500/30
-             border-t-indigo-500"></span>
+            <!-- Actual -->
 
-                <span class="sr-only">Awaiting</span>
+            <td
+              class="px-4 py-4 text-right tabular-nums"
+              :class="valueColor(event.actual)"
+            >
+              <span
+                v-if="isActualLoading(event)"
+                role="status"
+                class="inline-flex items-center justify-end"
+              >
+                <span
+                  aria-hidden="true"
+                  class="h-4 w-4 animate-spin rounded-full
+                         border-2 border-indigo-500/30
+                         border-t-indigo-500"
+                />
+
+                <span class="sr-only">
+                  Awaiting
+                </span>
               </span>
 
               <span v-else>
                 {{ event.actual ?? '—' }}
               </span>
             </td>
-            <td class="px-4 py-4 text-right tabular-nums" :class="valueColor(event.forecast)">
+
+            <!-- Forecast -->
+
+            <td
+              class="px-4 py-4 text-right tabular-nums"
+              :class="valueColor(event.forecast)"
+            >
               {{ event.forecast ?? '—' }}
             </td>
 
-            <td class="px-4 py-4 text-right tabular-nums" :class="valueColor(event.previous)">
+            <!-- Previous -->
+
+            <td
+              class="px-4 py-4 text-right tabular-nums"
+              :class="valueColor(event.previous)"
+            >
               {{ event.previous ?? '—' }}
             </td>
           </tr>
 
+          <!-- Empty events -->
+
           <tr v-if="dailyEvents.length === 0">
-            <td colspan="7" class="px-4 py-12 text-center text-(--muted-color)">
+            <td
+              colspan="7"
+              class="px-4 py-12 text-center text-(--muted-color)"
+            >
               No events have been added for this date.
             </td>
           </tr>
@@ -294,14 +609,17 @@
     </div>
 
     <!-- Footer -->
-    <footer class="flex flex-wrap justify-between gap-2
+
+    <footer
+      class="flex flex-wrap justify-between gap-2
              border-t border-(--border-color)
              px-4 py-3 text-xs text-(--muted-color)
              max-[600px]:flex-col
              max-[480px]:px-3
              max-[414px]:gap-1.5
              max-[320px]:px-2
-             wrap-anywhere">
+             wrap-anywhere"
+    >
       <span>
         Time zone: {{ timeZone }}
       </span>
@@ -309,11 +627,12 @@
       <span>
         Source: CMM-FT Economic Calendar
 
-        <template v-if="lastUpdated">
+        <template v-if="lastUpdated && !loading">
           · Last fetched {{ formatTime(lastUpdated) }}
         </template>
       </span>
     </footer>
+
   </section>
 </template>
 
@@ -328,9 +647,24 @@ import {
 
 import { getEconomicEvents } from '../api/calendar.js'
 
+// ==========================================
+// CONFIGURATION
+// ==========================================
+
 const REFRESH_INTERVAL = 60 * 1000
 
-// Automatically use the visitor's device timezone.
+// Minimum skeleton loading duration
+
+const MIN_SKELETON_DURATION = 1000
+
+// Request timeout
+
+const REQUEST_TIMEOUT = 20000
+
+// ==========================================
+// TIMEZONE
+// ==========================================
+
 const timeZone =
   Intl.DateTimeFormat().resolvedOptions().timeZone
 
@@ -348,11 +682,15 @@ const timeFormatter = new Intl.DateTimeFormat('en-US', {
   hour12: true,
 })
 
+// ==========================================
+// DATE HELPERS
+// ==========================================
+
 function dateKey(date) {
   const parts = dateFormatter.formatToParts(date)
 
-  const get = (type) =>
-    parts.find((part) => part.type === type).value
+  const get = type =>
+    parts.find(part => part.type === type).value
 
   return `${get('year')}-${get('month')}-${get('day')}`
 }
@@ -364,14 +702,16 @@ function parseDate(value) {
 function addDays(value, amount) {
   const date = parseDate(value)
 
-  date.setUTCDate(date.getUTCDate() + amount)
+  date.setUTCDate(
+    date.getUTCDate() + amount
+  )
 
   return date.toISOString().slice(0, 10)
 }
 
-// Convert the selected local day into UTC boundaries.
 function dayBounds(value) {
-  const [year, month, day] = value.split('-').map(Number)
+  const [year, month, day] =
+    value.split('-').map(Number)
 
   return {
     from: new Date(
@@ -388,19 +728,25 @@ function dayBounds(value) {
   }
 }
 
+// ==========================================
+// CALENDAR STATE
+// ==========================================
+
 const selectedDate = ref(dateKey(new Date()))
 
 const followToday = ref(true)
 
 const events = ref([])
 
-const loading = ref(false)
+const loading = ref(true)
 
 const errorMessage = ref('')
 
 const lastUpdated = ref(null)
 
 const stale = ref(false)
+
+const currentTime = ref(Date.now())
 
 let loadedDate = null
 
@@ -410,8 +756,15 @@ let clockTimer = null
 
 let refreshTimer = null
 
+let fadeTimer = null
+
+// ==========================================
+// DATE LABEL
+// ==========================================
+
 const isWeekend = computed(() => {
-  const day = parseDate(selectedDate.value).getUTCDay()
+  const day =
+    parseDate(selectedDate.value).getUTCDay()
 
   return day === 0 || day === 6
 })
@@ -423,8 +776,14 @@ const selectedDateLabel = computed(() => {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
-  }).format(parseDate(selectedDate.value))
+  }).format(
+    parseDate(selectedDate.value)
+  )
 })
+
+// ==========================================
+// IMPACT COLORS
+// ==========================================
 
 const impactColors = {
   high: 'bg-red-500',
@@ -434,15 +793,24 @@ const impactColors = {
   unknown: 'bg-slate-400',
 }
 
+// ==========================================
+// VALUE NORMALIZATION
+// ==========================================
+
 function normalizeValue(value) {
   return value == null ||
-    (typeof value === 'string' && !value.trim())
+    (
+      typeof value === 'string' &&
+      !value.trim()
+    )
     ? null
     : value
 }
 
 function parseEventDate(value) {
-  if (!value) return null
+  if (!value) {
+    return null
+  }
 
   const date = new Date(value)
 
@@ -451,17 +819,36 @@ function parseEventDate(value) {
     : date
 }
 
-/*
-|--------------------------------------------------------------------------
-| Fetch Economic Calendar
-|--------------------------------------------------------------------------
-| Frontend -> /api/calendar
-| Netlify -> Render
-| Render -> MongoDB
-|--------------------------------------------------------------------------
-*/
+// ==========================================
+// MINIMUM SKELETON WAIT
+// ==========================================
+
+function waitForSkeleton(startedAt) {
+  const elapsed = performance.now() - startedAt
+
+  const remaining = Math.max(
+    0,
+    MIN_SKELETON_DURATION - elapsed
+  )
+
+  if (remaining === 0) {
+    return Promise.resolve()
+  }
+
+  return new Promise(resolve => {
+    window.setTimeout(resolve, remaining)
+  })
+}
+
+// ==========================================
+// FETCH ECONOMIC EVENTS
+// ==========================================
 
 async function fetchEvents() {
+  const startedAt = performance.now()
+
+  // Cancel the previous request
+
   requestController?.abort()
 
   const controller = new AbortController()
@@ -470,9 +857,13 @@ async function fetchEvents() {
 
   const requestedDate = selectedDate.value
 
+  // Clear old events when switching dates
+
   if (loadedDate !== requestedDate) {
     events.value = []
     lastUpdated.value = null
+
+    loadedDate = null
   }
 
   loading.value = true
@@ -485,32 +876,37 @@ async function fetchEvents() {
 
   const timeout = window.setTimeout(() => {
     timedOut = true
+
     controller.abort()
-  }, 20000)
+
+  }, REQUEST_TIMEOUT)
 
   try {
-    const { from, to } = dayBounds(requestedDate)
+    const { from, to } =
+      dayBounds(requestedDate)
 
-    /*
-     * IMPORTANT:
-     * economic.js calls:
-     *
-     * GET /api/calendar
-     *
-     * Netlify redirects this to:
-     *
-     * https://ttft-4.onrender.com/api/calendar
-     */
     const data = await getEconomicEvents({
       from,
       to,
       signal: controller.signal,
     })
 
+    // Ignore old or cancelled requests
+
     if (
-      controller.signal.aborted ||
+      requestController !== controller ||
       selectedDate.value !== requestedDate
     ) {
+      return
+    }
+
+    if (timedOut) {
+      throw new Error(
+        'The request timed out. Please retry.'
+      )
+    }
+
+    if (controller.signal.aborted) {
       return
     }
 
@@ -520,6 +916,8 @@ async function fetchEvents() {
       )
     }
 
+    // Normalize API events
+
     const mappedEvents = data.map((item, index) => {
       if (!item || typeof item !== 'object') {
         throw new Error(
@@ -527,7 +925,9 @@ async function fetchEvents() {
         )
       }
 
-      const date = parseEventDate(item.scheduledAt)
+      const date = parseEventDate(
+        item.scheduledAt
+      )
 
       if (!date) {
         throw new Error(
@@ -547,7 +947,8 @@ async function fetchEvents() {
           item.id ??
           `${date.toISOString()}-${item.currency}-${item.title}-${index}`,
 
-        scheduledAt: date.toISOString(),
+        scheduledAt:
+          date.toISOString(),
 
         currency:
           normalizeValue(item.currency) ?? '—',
@@ -575,6 +976,8 @@ async function fetchEvents() {
       }
     })
 
+    // Save the latest events
+
     events.value = mappedEvents
 
     loadedDate = requestedDate
@@ -585,7 +988,11 @@ async function fetchEvents() {
   } catch (error) {
     if (
       requestController !== controller ||
-      (controller.signal.aborted && !timedOut)
+      selectedDate.value !== requestedDate ||
+      (
+        controller.signal.aborted &&
+        !timedOut
+      )
     ) {
       return
     }
@@ -597,35 +1004,52 @@ async function fetchEvents() {
     errorMessage.value = timedOut
       ? 'The request timed out. Please retry.'
       : error?.message ||
-      'Unable to load economic events.'
+        'Unable to load economic events.'
 
   } finally {
     window.clearTimeout(timeout)
 
-    if (requestController === controller) {
-      requestController = null
+    // Keep skeleton visible for at least 800ms
 
-      loading.value = false
+    if (requestController === controller) {
+      await waitForSkeleton(startedAt)
+
+      // Prevent old requests from hiding
+      // the skeleton of a newer request.
+
+      if (
+        requestController === controller &&
+        selectedDate.value === requestedDate
+      ) {
+        requestController = null
+
+        loading.value = false
+      }
     }
   }
 }
 
+// ==========================================
+// DAILY EVENTS
+// ==========================================
+
 const dailyEvents = computed(() => {
   return events.value
-    .filter(
-      (event) =>
-        dateKey(
-          new Date(event.scheduledAt)
-        ) === selectedDate.value
+    .filter(event =>
+      dateKey(
+        new Date(event.scheduledAt)
+      ) === selectedDate.value
     )
-    .sort(
-      (a, b) =>
-        new Date(a.scheduledAt).getTime() -
-        new Date(b.scheduledAt).getTime()
+    .sort((a, b) =>
+      new Date(a.scheduledAt).getTime() -
+      new Date(b.scheduledAt).getTime()
     )
 })
 
-// Calculate one merged time cell per group.
+// ==========================================
+// MERGED TIME CELLS
+// ==========================================
+
 const timeSpans = computed(() => {
   const rows = dailyEvents.value
 
@@ -665,6 +1089,10 @@ function timeRowSpan(index) {
   return timeSpans.value[index] ?? 0
 }
 
+// ==========================================
+// FORMAT TIME
+// ==========================================
+
 function formatTime(timestamp) {
   const date = parseEventDate(timestamp)
 
@@ -673,14 +1101,17 @@ function formatTime(timestamp) {
     : '—'
 }
 
+// ==========================================
+// DATE NAVIGATION
+// ==========================================
+
 function changeDay(direction) {
   followToday.value = false
 
-  selectedDate.value =
-    addDays(
-      selectedDate.value,
-      direction
-    )
+  selectedDate.value = addDays(
+    selectedDate.value,
+    direction
+  )
 }
 
 function selectDate(value) {
@@ -702,13 +1133,19 @@ function selectDate(value) {
   selectedDate.value = value
 }
 
-function syncToday() {
-  if (followToday.value) {
-    const today = dateKey(new Date())
+// ==========================================
+// FOLLOW TODAY
+// ==========================================
 
-    if (selectedDate.value !== today) {
-      selectedDate.value = today
-    }
+function syncToday() {
+  if (!followToday.value) {
+    return
+  }
+
+  const today = dateKey(new Date())
+
+  if (selectedDate.value !== today) {
+    selectedDate.value = today
   }
 }
 
@@ -719,10 +1156,15 @@ function goToToday() {
 
   if (selectedDate.value === today) {
     fetchEvents()
+
   } else {
     selectedDate.value = today
   }
 }
+
+// ==========================================
+// WATCH SELECTED DATE
+// ==========================================
 
 watch(
   selectedDate,
@@ -731,63 +1173,51 @@ watch(
   }
 )
 
-onMounted(() => {
-  fetchEvents()
-
-  clockTimer = window.setInterval(
-    syncToday,
-    30000
-  )
-
-  refreshTimer = window.setInterval(() => {
-    if (!requestController) {
-      fetchEvents()
-    }
-  }, REFRESH_INTERVAL)
-})
-
-onUnmounted(() => {
-  window.clearInterval(clockTimer)
-
-  window.clearInterval(refreshTimer)
-
-  requestController?.abort()
-})
+// ==========================================
+// VALUE COLORS
+// ==========================================
 
 function valueColor(value) {
-  if (value == null) return ''
+  if (value == null) {
+    return ''
+  }
 
-  const text = String(value).trim().replace(/−/g, '-')
+  const text = String(value)
+    .trim()
+    .replace(/−/g, '-')
 
-  return text.startsWith('-') ? 'text-red-500' : ''
+  return text.startsWith('-')
+    ? 'text-red-500'
+    : ''
 }
 
-const currentTime = ref(Date.now())
-let fadeTimer = null
+// ==========================================
+// PAST EVENT FADE
+// ==========================================
 
 function isPastEvent(timestamp) {
-  const time = new Date(timestamp).getTime()
-  return Number.isFinite(time) && time <= currentTime.value
+  const time =
+    new Date(timestamp).getTime()
+
+  return (
+    Number.isFinite(time) &&
+    time <= currentTime.value
+  )
 }
 
-onMounted(() => {
-  fadeTimer = window.setInterval(() => {
-    currentTime.value = Date.now()
-  }, 1000)
-})
-
-onUnmounted(() => {
-  window.clearInterval(fadeTimer)
-})
-
+// ==========================================
+// ACTUAL VALUE LOADING SPINNER
+// ==========================================
 
 function isActualLoading(event) {
   const actual = event.actual
 
   const isMissing =
     actual == null ||
-    (typeof actual === 'string' &&
-      ['', '—', '-'].includes(actual.trim()))
+    (
+      typeof actual === 'string' &&
+      ['', '—', '-'].includes(actual.trim())
+    )
 
   if (
     !isMissing ||
@@ -797,11 +1227,124 @@ function isActualLoading(event) {
     return false
   }
 
-  const eventTime = new Date(event.scheduledAt).getTime()
-  const remaining = eventTime - currentTime.value
+  const eventTime =
+    new Date(event.scheduledAt).getTime()
 
-  return Number.isFinite(eventTime) &&
+  const remaining =
+    eventTime - currentTime.value
+
+  return (
+    Number.isFinite(eventTime) &&
     remaining <= 3 * 60 * 1000 &&
     remaining > -1 * 60 * 1000
+  )
 }
+
+// ==========================================
+// COMPONENT MOUNTED
+// ==========================================
+
+onMounted(() => {
+  fetchEvents()
+
+  // Automatically follow the current day
+
+  clockTimer = window.setInterval(
+    syncToday,
+    30000
+  )
+
+  // Automatically refresh economic events
+
+  refreshTimer = window.setInterval(() => {
+    if (!requestController) {
+      fetchEvents()
+    }
+  }, REFRESH_INTERVAL)
+
+  // Update event time and actual spinner
+
+  fadeTimer = window.setInterval(() => {
+    currentTime.value = Date.now()
+  }, 1000)
+})
+
+// ==========================================
+// COMPONENT UNMOUNTED
+// ==========================================
+
+onUnmounted(() => {
+  window.clearInterval(clockTimer)
+
+  window.clearInterval(refreshTimer)
+
+  window.clearInterval(fadeTimer)
+
+  const controller = requestController
+
+  requestController = null
+
+  controller?.abort()
+})
 </script>
+
+<style scoped>
+/* ========================================= */
+/* ANIMATED CALENDAR SKELETON                 */
+/* ========================================= */
+
+.calendar-skeleton {
+  position: relative;
+
+  overflow: hidden;
+
+  border-radius: 5px;
+
+  background-color: color-mix(
+    in srgb,
+    var(--muted-color) 13%,
+    transparent
+  );
+}
+
+.calendar-skeleton::after {
+  content: '';
+
+  position: absolute;
+
+  inset: 0;
+
+  transform: translateX(-100%);
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(
+      in srgb,
+      var(--muted-color) 22%,
+      transparent
+    ),
+    transparent
+  );
+
+  animation: calendar-shimmer 1.1s infinite;
+}
+
+@keyframes calendar-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar-skeleton::after {
+    animation: none;
+  }
+}
+</style>
