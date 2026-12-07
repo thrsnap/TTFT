@@ -554,18 +554,18 @@ onUnmounted(() => {
           : undefined
       "
       class="robot-launcher
-             relative h-24 w-24 shrink-0
-             cursor-pointer border-0
-             bg-transparent p-0
-             outline-none
-             transition-transform duration-200
-             hover:scale-105
-             focus-visible:outline-2
-             focus-visible:outline-indigo-400
-             max-[768px]:h-20
-             max-[768px]:w-20
-             max-[480px]:h-[72px]
-             max-[480px]:w-[72px]"
+       relative h-[72px] w-[72px] shrink-0
+       cursor-pointer border-0
+       bg-transparent p-0
+       outline-none
+       transition-transform duration-200
+       hover:scale-105
+       focus-visible:outline-2
+       focus-visible:outline-indigo-400
+       max-[768px]:h-16
+       max-[768px]:w-16
+       max-[480px]:h-14
+       max-[480px]:w-14"
       @click="toggleChat"
     >
 
@@ -1140,8 +1140,8 @@ onUnmounted(() => {
   top: 8%;
   right: 5%;
 
-  width: 13px;
-  height: 13px;
+  width: 10px;
+  height: 10px;
 
   pointer-events: none;
 
