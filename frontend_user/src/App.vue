@@ -23,6 +23,8 @@ import {
 import { useAutoLogout } from './composable/userAutoLogout.js'
 import { useAuthStore } from './store/user/authStore.js'
 
+import SupportChat from './components/SupportChat.vue'
+
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
@@ -168,6 +170,7 @@ onMounted(async () => {
     <div class="w-full min-w-0 flex-1">
       <RouterView />
     </div>
+    <SupportChat />
 
     <!-- Public footer only -->
     <footer
