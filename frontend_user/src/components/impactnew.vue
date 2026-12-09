@@ -682,7 +682,7 @@ function hideUnavailableCurrencyImage(event) {
 // CONFIGURATION
 // ==========================================
 
-const REFRESH_INTERVAL = 60 * 1000
+const REFRESH_INTERVAL = 5 * 60 * 1000
 
 // Minimum skeleton loading duration
 
