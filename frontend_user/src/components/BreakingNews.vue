@@ -28,7 +28,7 @@ const refreshing = ref(false)
 const error = ref('')
 const activeCategory = ref('all')
 
-const INITIAL_LIMIT = 3
+const INITIAL_LIMIT = 6
 const expanded = ref(false)
 
 const isKhmer = computed(
@@ -820,8 +820,8 @@ onUnmounted(() => {
                 ? 'បង្ហាញតិចជាងមុន'
                 : 'Show Less'
               : isKhmer
-                ? `អានបន្ថែម (${remainingCount})`
-                : `Read More (${remainingCount})`
+                ? `បង្ហាញព័ត៌មានបន្ថែម (${remainingCount})`
+                : `Show more articles (${remainingCount})`
           }}
         </span>
 
