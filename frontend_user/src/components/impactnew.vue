@@ -591,6 +591,13 @@
 
               <span v-else>
                 {{ event.actual ?? '—' }}
+                <span
+                  v-if="event.actualChange"
+                  class="ml-1 whitespace-nowrap text-xs font-semibold"
+                  :class="event.actualChange.increased ? 'text-green-600 dark:text-green-400' : 'text-red-500'"
+                >
+                  ({{ event.actualChange.label }})
+                </span>
               </span>
             </td>
 
@@ -842,6 +849,59 @@ function normalizeValue(value) {
     : value
 }
 
+function parseCalendarValue(value) {
+  if (typeof value === 'number') {
+    return { number: value, isPercent: false }
+  }
+
+  if (typeof value !== 'string') {
+    return null
+  }
+
+  const match = value.trim().replace(/−/g, '-').match(
+    /^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|[+-]?\.\d+)\s*([%KMBT])?$/i
+  )
+  if (!match) {
+    return null
+  }
+
+  const [, amount, suffix] = match
+  const scale = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 }
+  return {
+    number: Number(amount.replace(/,/g, '')) * (scale[suffix?.toUpperCase()] ?? 1),
+    isPercent: suffix === '%',
+  }
+}
+
+function getActualChange(actualValue, previousValue) {
+  const actual = parseCalendarValue(actualValue)
+  const previous = parseCalendarValue(previousValue)
+  if (!actual || !previous || previous.number === 0) {
+    return null
+  }
+
+  // Plain numbers can also represent percentages when the API omits the suffix.
+  const actualHasSuffix = typeof actualValue === 'string' && /[KMBT]$/i.test(actualValue.trim())
+  const previousHasSuffix = typeof previousValue === 'string' && /[KMBT]$/i.test(previousValue.trim())
+  if ((actual.isPercent && previousHasSuffix) || (previous.isPercent && actualHasSuffix)) {
+    return null
+  }
+
+  const change = ((actual.number - previous.number) / Math.abs(previous.number)) * 100
+  if (!Number.isFinite(change) || change === 0) {
+    return null
+  }
+
+  const increased = change > 0
+  const magnitude = Math.abs(change)
+  return {
+    increased,
+    label: magnitude < 0.01
+      ? (increased ? '<+0.01%' : '>-0.01%')
+      : `${increased ? '+' : '-'}${magnitude.toFixed(2)}%`,
+  }
+}
+
 function parseEventDate(value) {
   if (!value) {
     return null
@@ -1008,6 +1068,9 @@ async function fetchEvents() {
 
         previous:
           normalizeValue(item.previous),
+
+        actualChange:
+          getActualChange(item.actual, item.previous),
 
         status:
           item.status ?? 'scheduled',
