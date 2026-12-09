@@ -504,12 +504,16 @@
                      px-4 py-4 align-top tabular-nums"
             >
               <span
-                class="transition-opacity duration-300"
+                class="inline-flex items-center gap-2 transition-opacity duration-300"
                 :class="{
-                  'opacity-40': isPastEvent(event.scheduledAt)
+                  'opacity-40': index !== nextEventTimeIndex && isPastEvent(event.scheduledAt)
                 }"
               >
                 {{ formatTime(event.scheduledAt) }}
+                <template v-if="index === nextEventTimeIndex">
+                  <span class="calendar-next-time-light" aria-hidden="true" />
+                  <span class="sr-only">Next scheduled time</span>
+                </template>
               </span>
             </td>
 
@@ -1119,6 +1123,18 @@ const timeSpans = computed(() => {
   return spans
 })
 
+const nextEventTimeIndex = computed(() => {
+  const now = currentTime.value
+  if (selectedDate.value !== dateKey(new Date(now))) return -1
+
+  const currentMinute = Math.floor(now / 60000)
+
+  return dailyEvents.value.findIndex((event, index) =>
+    timeRowSpan(index) > 0 &&
+    Math.floor(new Date(event.scheduledAt).getTime() / 60000) >= currentMinute
+  )
+})
+
 function timeRowSpan(index) {
   return timeSpans.value[index] ?? 0
 }
@@ -1323,6 +1339,42 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.calendar-next-time-light {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.calendar-next-time-light::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  content: '';
+  animation: calendar-next-time-pulse 1.5s ease-out infinite;
+}
+
+@keyframes calendar-next-time-pulse {
+  from {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar-next-time-light::after {
+    animation: none;
+  }
+}
+
 /* ========================================= */
 /* ANIMATED CALENDAR SKELETON                 */
 /* ========================================= */
