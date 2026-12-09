@@ -516,7 +516,22 @@
             <!-- Currency -->
 
             <td class="px-4 py-4 text-center font-semibold">
-              {{ event.currency }}
+              <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+                {{ event.currency }}
+                <img
+                  v-if="event.currencyImage"
+                  :key="event.currencyImage"
+                  :src="event.currencyImage"
+                  alt=""
+                  width="36"
+                  height="18"
+                  loading="lazy"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                  class="h-[18px] w-9 shrink-0 object-contain"
+                  @error="hideUnavailableCurrencyImage"
+                />
+              </span>
             </td>
 
             <!-- Impact -->
@@ -646,6 +661,22 @@ import {
 } from 'vue'
 
 import { getEconomicEvents } from '../api/calendar.js'
+
+const currencyImages = new Map([
+  ['AUD', `${import.meta.env.BASE_URL}currency-banknotes/aud.webp`],
+  ['CAD', `${import.meta.env.BASE_URL}currency-banknotes/cad.webp`],
+  ['CHF', `${import.meta.env.BASE_URL}currency-banknotes/chf.webp`],
+  ['CNY', `${import.meta.env.BASE_URL}currency-banknotes/cny.webp`],
+  ['EUR', `${import.meta.env.BASE_URL}currency-banknotes/eur.jpg`],
+  ['GBP', `${import.meta.env.BASE_URL}currency-banknotes/gbp.webp`],
+  ['JPY', `${import.meta.env.BASE_URL}currency-banknotes/jpy.webp`],
+  ['NZD', `${import.meta.env.BASE_URL}currency-banknotes/nzd.webp`],
+  ['USD', `${import.meta.env.BASE_URL}currency-banknotes/usd.webp`],
+])
+
+function hideUnavailableCurrencyImage(event) {
+  event.currentTarget.style.display = 'none'
+}
 
 // ==========================================
 // CONFIGURATION
@@ -952,6 +983,9 @@ async function fetchEvents() {
 
         currency:
           normalizeValue(item.currency) ?? '—',
+        currencyImage: currencyImages.get(
+          String(item.currency ?? '').trim().toUpperCase()
+        ),
 
         title:
           normalizeValue(item.title) ??
