@@ -1,4 +1,3 @@
-
 <template>
   <section
     aria-labelledby="calendar-title"
@@ -12,6 +11,34 @@
            max-[414px]:mt-5
            max-[320px]:mt-4"
   >
+    <!-- SVG filter for realistic wind-blown flag ripple -->
+    <svg class="pointer-events-none absolute h-0 w-0" aria-hidden="true">
+      <defs>
+        <filter id="flag-ripple" x="-5%" y="-15%" width="115%" height="130%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.015 0.06"
+            numOctaves="2"
+            seed="3"
+            result="noise"
+          >
+            <animate
+  attributeName="baseFrequency"
+  dur="6s"
+  values="0.015 0.06;0.025 0.09;0.015 0.06"
+  repeatCount="indefinite"
+/>
+          </feTurbulence>
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="3.2"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+    </svg>
 
     <!-- Heading -->
 
@@ -522,19 +549,26 @@
             <td class="px-4 py-4 text-center font-semibold">
               <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
                 {{ event.currency }}
-                <img
+                <span
                   v-if="event.currencyImage"
-                  :key="event.currencyImage"
-                  :src="event.currencyImage"
-                  alt=""
-                  width="36"
-                  height="18"
-                  loading="lazy"
-                  decoding="async"
-                  referrerpolicy="no-referrer"
-                  class="h-[18px] w-9 shrink-0 object-contain"
-                  @error="hideUnavailableCurrencyImage"
-                />
+                  class="flag-pole-container shrink-0"
+                >
+                  <span class="flag-pole" aria-hidden="true" />
+                  <span class="flag-wave-wrapper">
+                    <img
+                      :key="event.currencyImage"
+                      :src="event.currencyImage"
+                      alt=""
+                      width="36"
+                      height="18"
+                      loading="lazy"
+                      decoding="async"
+                      referrerpolicy="no-referrer"
+                      class="flag-wave-img h-[18px] w-9 object-fill"
+                      @error="hideUnavailableCurrencyImage"
+                    />
+                  </span>
+                </span>
               </span>
             </td>
 
@@ -679,7 +713,12 @@ const currencyImages = new Map([
 ])
 
 function hideUnavailableCurrencyImage(event) {
-  event.currentTarget.style.display = 'none'
+  const container = event.currentTarget.closest('.flag-pole-container')
+  if (container) {
+    container.style.display = 'none'
+  } else {
+    event.currentTarget.style.display = 'none'
+  }
 }
 
 // ==========================================
@@ -1339,6 +1378,98 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+/* ========================================= */
+/* FLAGPOLE + WIND-BLOWN WAVING FLAG         */
+/* ========================================= */
+
+.flag-pole-container {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  padding-top: 2px;
+}
+
+/* Silver pole with gold finial ball on top */
+.flag-pole {
+  position: relative;
+  width: 2.5px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #94a3b8 0%, #f8fafc 45%, #64748b 100%);
+}
+
+.flag-pole::before {
+  content: '';
+  position: absolute;
+  top: -3.5px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fef08a, #ca8a04 65%, #713f12 100%);
+}
+
+/* Flag fabric pinned to the pole on the left */
+.flag-wave-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 18px;
+  overflow: hidden;
+  transform-origin: left center;
+  animation: flag-wind-flutter 6s ease-in-out infinite;
+}
+
+.flag-wave-img {
+  display: block;
+  filter: url(#flag-ripple);
+}
+
+/* Diagonal highlight & shadow folds blowing left-to-right */
+.flag-wave-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(255, 255, 255, 0.28) 22%,
+    rgba(0, 0, 0, 0.26) 44%,
+    rgba(255, 255, 255, 0.22) 66%,
+    rgba(0, 0, 0, 0.2) 86%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  background-size: 220% 100%;
+  animation: flag-shade 5.5s linear infinite;
+}
+
+@keyframes flag-wind-flutter {
+  0%, 100% {
+    transform: perspective(90px) rotateY(0deg) skewY(0deg);
+  }
+  25% {
+    transform: perspective(90px) rotateY(10deg) skewY(-2deg);
+  }
+  50% {
+    transform: perspective(90px) rotateY(-4deg) skewY(1.5deg);
+  }
+  75% {
+    transform: perspective(90px) rotateY(7deg) skewY(-1deg);
+  }
+}
+
+@keyframes flag-shade {
+  from {
+    background-position: 220% 0;
+  }
+  to {
+    background-position: -220% 0;
+  }
+}
+
 .calendar-next-time-light {
   position: relative;
   width: 8px;
@@ -1366,12 +1497,6 @@ onUnmounted(() => {
   to {
     opacity: 0;
     transform: scale(2.5);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .calendar-next-time-light::after {
-    animation: none;
   }
 }
 
@@ -1429,6 +1554,19 @@ onUnmounted(() => {
 /* Respect reduced-motion preferences */
 
 @media (prefers-reduced-motion: reduce) {
+  .flag-wave-wrapper {
+    animation: none;
+  }
+  .flag-wave-img {
+    filter: none;
+  }
+  .flag-wave-wrapper::after {
+    animation: none;
+    display: none;
+  }
+  .calendar-next-time-light::after {
+    animation: none;
+  }
   .calendar-skeleton::after {
     animation: none;
   }
