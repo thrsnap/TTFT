@@ -330,7 +330,7 @@ onMounted(loadCourses)
          max-[768px]:text-sm max-[320px]:text-sm"
 >
   $233
-</span>Discount ( -20% )
+</span>
   <span class="text-2xl font-bold text-(--text-color)
                max-[768px]:text-xl max-[480px]:text-2xl
                max-[414px]:text-xl max-[320px]:text-lg">
