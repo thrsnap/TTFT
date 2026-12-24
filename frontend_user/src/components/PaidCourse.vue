@@ -326,11 +326,11 @@ onMounted(loadCourses)
          max-[320px]:text-lg"
 >
   <span
-    class="text-xl font-bold text-(--muted-color) line-through
-           max-[768px]:text-sm max-[320px]:text-xs"
-  >
-    $233
-  </span>
+  class="text-xl font-bold text-red-500 line-through
+         max-[768px]:text-sm max-[320px]:text-sm"
+>
+  $233
+</span>Discount ( -20% )
   <span class="text-2xl font-bold text-(--text-color)
                max-[768px]:text-xl max-[480px]:text-2xl
                max-[414px]:text-xl max-[320px]:text-lg">
