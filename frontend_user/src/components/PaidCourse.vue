@@ -317,16 +317,26 @@ onMounted(loadCourses)
               </p>
             </div>
 
-            <p
-              class="mb-5 mt-auto pt-5 text-2xl font-bold text-(--text-color)
-                     max-[768px]:text-xl
-                     max-[600px]:mb-4 max-[600px]:pt-4
-                     max-[480px]:text-2xl max-[414px]:text-xl
-                     max-[320px]:mb-3 max-[320px]:pt-3
-                     max-[320px]:text-lg"
-            >
-              {{ coursePrice(course) }}
-            </p>
+            <div
+  class="mb-5 mt-auto flex flex-wrap items-baseline gap-2 pt-5
+         max-[768px]:text-xl
+         max-[600px]:mb-4 max-[600px]:pt-4
+         max-[480px]:text-2xl max-[414px]:text-xl
+         max-[320px]:mb-3 max-[320px]:pt-3
+         max-[320px]:text-lg"
+>
+  <span
+    class="text-xl font-bold text-(--muted-color) line-through
+           max-[768px]:text-sm max-[320px]:text-xs"
+  >
+    $233
+  </span>
+  <span class="text-2xl font-bold text-(--text-color)
+               max-[768px]:text-xl max-[480px]:text-2xl
+               max-[414px]:text-xl max-[320px]:text-lg">
+    {{ coursePrice(course) }}
+  </span>
+</div>
 
             <button
               type="button"
