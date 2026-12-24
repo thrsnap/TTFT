@@ -375,16 +375,16 @@ onUnmounted(() => {
 <template>
   <main :class="isCourse ? 'course-checkout bg-(--page-bg)' : ''" class="flex min-h-[70vh] items-center justify-center px-4 py-8 text-(--text-color)">
     <section class="w-full max-w-sm rounded-2xl border border-(--border-color) bg-(--surface-bg) p-5 text-center sm:p-6">
-      <h1 class="text-xl font-bold">Bakong QR Payment</h1>
+      <div class="mb-3 flex flex-col items-center">
+  <span class="text-2xl font-extrabold tracking-wider text-red-600">
+    KHQR
+  </span>
+  
+</div>
       <p v-if="productId" class="mt-2 text-sm font-semibold">{{ productLabel }}</p>
       <p v-else role="alert" class="mt-3 text-sm text-red-600 dark:text-red-400">Please select a signal or course before generating a QR.</p>
       <p v-if="courseLoading" role="status" class="mt-4 text-sm text-(--muted-color)">Loading course…</p>
-      <div v-if="isCourse && course" class="mt-4 rounded-xl border border-(--border-color) p-4 text-left">
-        <h2 class="break-words font-bold">{{ course.title }}</h2>
-        <p class="mt-2 text-xs leading-5 text-(--muted-color)">Mentor: {{ course.mentor }} · {{ course.videoCount }} videos</p>
-        <p v-if="!order" class="mt-3 text-2xl font-bold">{{ coursePrice(course) }}</p>
-        <p class="mt-2 text-xs leading-5 text-(--muted-color)">Pay once to unlock every day in this course.</p>
-      </div>
+      
       <button v-if="isCourse && courseLoadError && !courseLoading" type="button" @click="loadCourseContext" class="mt-3 min-h-11 font-semibold underline">Retry course</button>
       <div v-if="alreadyActive" role="status" class="mt-4 rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-600 dark:text-emerald-400">
         Your {{ isNews ? 'News' : 'Daily' }} Signal subscription is active.
