@@ -232,7 +232,7 @@ onBeforeUnmount(() => {
                     <span class="lesson-copy">
                       <span class="day-meta">
                         <span class="day-label">Day {{ index + 1 }}</span>
-                        <span v-if="isLocked(lesson)" class="lesson-status">Locked</span>
+                        <span v-if="isLocked(lesson)" class="lesson-status">🔒Locked</span>
                         <span v-else-if="lesson.isPreview && !hasAccess" class="lesson-status preview-status">Free preview</span>
                         <span v-else class="lesson-status">Watch</span>
                       </span>
@@ -253,7 +253,7 @@ onBeforeUnmount(() => {
                 >
                   <template v-if="selectedId === String(lesson.id)">
                     <div v-if="selectedLocked" class="locked-panel">
-                      <h4 id="locked-lesson-heading">Unlock Day {{ index + 1 }}</h4>
+                      <h4 id="locked-lesson-heading">🔓Unlock the Course</h4>
                       <p>Purchase this course to watch this video and the other paid lessons.</p>
                       <RouterLink :to="paymentPath" class="payment-button">Go to payment · {{ coursePrice(course) }}</RouterLink>
                       <button v-if="previewLesson" type="button" class="text-button" @click="selectLesson(previewLesson, { reveal: true })">Back to free preview</button>
