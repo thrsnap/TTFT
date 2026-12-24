@@ -41,15 +41,21 @@
              max-[414px]:text-[13px]
              max-[320px]:text-xs"
     >
-      Dear Every one, Today i would like to inform u about The Order Flow Concept(online class), This Course to helps all of you to understanding , how to read Volume and Market Structure.
+     🔥 វគ្គបង្រៀន Order Flow Heatmap
+     <br>
+📌 Private Mentorship (Order Flow)៖ <br>• យល់ច្បាស់ពីសម្ពាធទិញ-លក់ជាក់ស្តែងក្នុងទីផ្សារ (Order Flow) <br>• មើលដឹងពីទីតាំង Limit Orders និង Liquidity ធំៗ (Heatmap)
+<br>
+💻រៀនជាវីឌីអូ មួយវគ្គសិក្សាពេញ 233$  ។ 
+<br>
+🧑‍🎄🎄ក្នុងថ្ងៃ បុណ្យណូអែល បញ្ជុះតម្លៃ -20% , សល់ត្រឹម 186$ តែប៉ុណ្ណោះ ។
+<br>
+📝ចំណាំ៖ រួសរាន់ឡើង ការបញ្ជុះតម្លៃសម្រាប់ តែថ្ងៃបុណ្យណូអែលតែប៉ុណ្ណោះ។ សូមអគុណ។
     
-      <br>
-      ➡️Only 100 seat available for all of you.<br>
-      💵Price: 100$
+     
     </p>
 
     <a
-  href="https://cmm-ft.com/academy/course/6adf1472b6c3aa59e1174aeb/lessons"
+  href="https://cmm-ft.com/academy/course/6accaef2165098136120b575/lessons"
   target="_blank"
   rel="noopener noreferrer"
   class="mt-8 inline-flex items-center justify-center
