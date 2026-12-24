@@ -185,7 +185,7 @@ onBeforeUnmount(() => {
           <h1>{{ course.title }}</h1>
           <div class="course-meta">
             <p>Mentor: <strong>{{ course.mentor }}</strong></p>
-            <p>{{ lessons.length }} day{{ lessons.length === 1 ? '' : 's' }} · {{ lessons.length }} video{{ lessons.length === 1 ? '' : 's' }}</p>
+            <p>{{ lessons.length }} video{{ lessons.length === 1 ? '' : 's' }}</p>
           </div>
           <p class="course-price">Full course <strong>{{ coursePrice(course) }}</strong></p>
         </header>
@@ -200,9 +200,9 @@ onBeforeUnmount(() => {
         <section id="course-content" aria-labelledby="course-content-heading" class="content-panel">
           <div class="content-heading">
             <h2 id="course-content-heading">Course content</h2>
-            <p v-if="hasAccess">All days unlocked. Tap a day to watch.</p>
-            <p v-else-if="previewLesson">Watch Day 1 free. Purchase the course to unlock the other days.</p>
-            <p v-else>Tap a day to see its video.</p>
+            <p v-if="hasAccess">All videos unlocked. Tap a video to watch.</p>
+            <p v-else-if="previewLesson">Watch the free preview. Purchase the course to unlock the other videos.</p>
+            <p v-else>Tap a lesson to see its video.</p>
           </div>
 
           <nav ref="lessonList" aria-label="Course lessons">
@@ -210,10 +210,10 @@ onBeforeUnmount(() => {
               <li v-for="(lesson, index) in lessons" :key="lesson.id" class="lesson-item">
                 <h3 class="lesson-heading">
                   <button
-                    :id="`day-${index + 1}-button`"
+                    :id="`lesson-${index + 1}-button`"
                     type="button"
-                    :aria-label="`Day ${index + 1}: ${lessonTitle(lesson)} — ${isLocked(lesson) ? 'Purchase required' : lesson.isPreview ? 'Free preview' : 'Watch video'}`"
-                    :aria-controls="`day-${index + 1}-panel`"
+                    :aria-label="`${lessonTitle(lesson)} — ${isLocked(lesson) ? 'Purchase required' : lesson.isPreview ? 'Free preview' : 'Watch video'}`"
+                    :aria-controls="`lesson-${index + 1}-panel`"
                     :aria-expanded="selectedId === String(lesson.id)"
                     :aria-current="selectedId === String(lesson.id) ? 'true' : undefined"
                     class="lesson-toggle"
@@ -231,10 +231,15 @@ onBeforeUnmount(() => {
                     </span>
                     <span class="lesson-copy">
                       <span class="day-meta">
-                        <span class="day-label">Day {{ index + 1 }}</span>
-                        <span v-if="isLocked(lesson)" class="lesson-status">🔒Locked</span>
-                        <span v-else-if="lesson.isPreview && !hasAccess" class="lesson-status preview-status">Free preview</span>
-                        <span v-else class="lesson-status">Watch</span>
+                        <span v-if="isLocked(lesson)" class="lesson-status">
+                          <span aria-hidden="true">🔒</span> Locked
+                        </span>
+                        <span v-else-if="lesson.isPreview && !hasAccess" class="lesson-status preview-status">
+                          <span aria-hidden="true">🔓</span> Free preview
+                        </span>
+                        <span v-else class="lesson-status">
+                          <span aria-hidden="true">🔓</span> Watch
+                        </span>
                       </span>
                       <span class="lesson-title">{{ lessonTitle(lesson) }}</span>
                     </span>
@@ -246,14 +251,14 @@ onBeforeUnmount(() => {
 
                 <div
                   v-show="selectedId === String(lesson.id)"
-                  :id="`day-${index + 1}-panel`"
+                  :id="`lesson-${index + 1}-panel`"
                   role="region"
-                  :aria-labelledby="`day-${index + 1}-button`"
+                  :aria-labelledby="`lesson-${index + 1}-button`"
                   class="lesson-panel"
                 >
                   <template v-if="selectedId === String(lesson.id)">
                     <div v-if="selectedLocked" class="locked-panel">
-                      <h4 id="locked-lesson-heading">🔓Unlock the Course</h4>
+                      <h4 id="locked-lesson-heading">🔓 Unlock the Course</h4>
                       <p>Purchase this course to watch this video and the other paid lessons.</p>
                       <RouterLink :to="paymentPath" class="payment-button">Go to payment · {{ coursePrice(course) }}</RouterLink>
                       <button v-if="previewLesson" type="button" class="text-button" @click="selectLesson(previewLesson, { reveal: true })">Back to free preview</button>
@@ -263,17 +268,17 @@ onBeforeUnmount(() => {
                         v-if="videoUrl"
                         :key="`${selectedId}:${videoUrl}`"
                         :src="videoUrl"
-                        :aria-label="`Day ${index + 1}: ${lessonTitle(lesson)}`"
+                        :aria-label="lessonTitle(lesson)"
                         controls playsinline preload="metadata" crossorigin="use-credentials"
                         class="lesson-video"
                         @ended="selectNextLesson"
                         @error="videoError = 'Unable to play this video. Please refresh or check your connection.'"
                       >Your browser does not support video playback.</video>
-                      <div v-else class="video-unavailable">Video unavailable for this day.</div>
+                      <div v-else class="video-unavailable">Video unavailable for this lesson.</div>
                       <p v-if="videoError" role="alert" class="video-error">{{ videoError }}</p>
                       <div class="lesson-footer">
-                        <p>Day {{ index + 1 }} of {{ lessons.length }}</p>
-                        <button v-if="nextLesson" type="button" class="next-button" @click="selectNextLesson">Next day →</button>
+                        <p>Video {{ index + 1 }} of {{ lessons.length }}</p>
+                        <button v-if="nextLesson" type="button" class="next-button" @click="selectNextLesson">Next video →</button>
                       </div>
                     </template>
                   </template>
