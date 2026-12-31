@@ -308,7 +308,7 @@ onMounted(async () => {
             class="text-center text-sm leading-6 text-gray-300
                    md:text-left max-[480px]:text-xs"
           >
-            © 2026 CMM-FT Team. All Rights Reserved.
+            © 2027 CMM-FT Team. All Rights Reserved.
           </p>
 
           <div
