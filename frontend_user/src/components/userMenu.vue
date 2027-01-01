@@ -1,4 +1,3 @@
-
 <script setup>
 import {
   computed,
@@ -30,7 +29,6 @@ import {
   faHeadset,
   faCircleUser,
   faBoltLightning,
-  faChartLine,
 } from '@fortawesome/free-solid-svg-icons'
 
 import {
@@ -54,11 +52,6 @@ const { t } = useI18n({
 const isKhmer = computed(
   () => route.params.lang === 'km'
 )
-
-const backtestText = computed(() => ({
-  title: t('nav.backtestTools'),
-  status: t('nav.comingSoon'),
-}))
 
 // ==========================================
 // COMPONENT STATE
@@ -517,89 +510,6 @@ onUnmounted(() => {
               </span>
 
             </RouterLink>
-
-            <!-- Backtest Tools: Coming Soon -->
-
-            <button
-              v-if="link.to === '/about'"
-              type="button"
-              disabled
-              :aria-label="
-                backtestText.title +
-                ' — ' +
-                backtestText.status
-              "
-              :title="
-                backtestText.title +
-                ' — ' +
-                backtestText.status
-              "
-              class="
-                flex min-h-11 w-full
-                cursor-not-allowed
-                items-center gap-2
-                rounded-lg px-3 py-2.5
-                text-left text-[13px]
-                font-medium text-slate-400
-                opacity-100
-              "
-            >
-              <FontAwesomeIcon
-                :icon="faChartLine"
-                class="w-5 shrink-0"
-              />
-
-              <span
-                class="
-                  inline-flex min-w-0
-                  flex-1 items-center gap-1
-                "
-              >
-                <span
-                  class="
-                    min-w-0
-                    whitespace-normal
-                    break-words
-                  "
-                >
-                  {{ backtestText.title }}
-                </span>
-
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  class="
-                    h-2.5 w-2.5
-                    shrink-0 self-start
-                  "
-                >
-                  <path
-                    d="M3 9 9 3M3 3h6v6"
-                    stroke="currentColor"
-                    stroke-width="1.25"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </span>
-
-              <span
-                class="
-                  ml-auto shrink-0
-                  whitespace-nowrap
-                  rounded-sm
-                  border border-amber-400/20
-                  bg-amber-400/10
-                  px-2 py-1
-                  text-[10px] leading-none
-                  font-medium text-amber-200
-                "
-              >
-                {{ backtestText.status }}
-              </span>
-            </button>
-
           </template>
         </nav>
 

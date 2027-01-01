@@ -71,54 +71,6 @@
                 {{ navLabel(link) }}
               </RouterLink>
             </li>
-
-            <!-- Backtest Tools -->
-            <li v-if="link.to === '/about'">
-              <button
-                type="button"
-                disabled
-                :aria-label="backtestText.title + ' — ' + backtestText.status"
-                :title="backtestText.title + ' — ' + backtestText.status"
-                class="flex cursor-not-allowed flex-col items-start gap-0.5
-                  whitespace-nowrap rounded-lg px-1.5 py-1 text-xs
-                  font-medium text-slate-400 opacity-100
-                  min-[1280px]:px-2"
-              >
-                <span class="inline-flex min-w-0 max-w-40 items-center gap-1.5">
-                  <FontAwesomeIcon
-                    :icon="faChartLine"
-                    class="w-3.5 shrink-0"
-                  />
-
-                  <span class="min-w-0 whitespace-normal break-words">
-                    {{ backtestText.title }}
-                  </span>
-
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                    class="h-2.5 w-2.5 self-start"
-                  >
-                    <path
-                      d="M3 9 9 3M3 3h6v6"
-                      stroke="currentColor"
-                      stroke-width="1.25"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                </span>
-
-                <span
-                  class="rounded-sm border border-amber-400/20
-                    bg-amber-400/10 px-1.5 py-0.5 text-[8px]
-                    leading-none font-medium text-amber-200"
-                >
-                  {{ backtestText.status }}
-                </span>
-              </button>
-            </li>
           </template>
         </ul>
       </nav>
@@ -346,54 +298,6 @@
 
               {{ navLabel(link) }}
             </RouterLink>
-
-            <!-- Mobile Backtest Tools -->
-            <button
-              v-if="link.to === '/about'"
-              type="button"
-              disabled
-              :aria-label="backtestText.title + ' — ' + backtestText.status"
-              :title="backtestText.title + ' — ' + backtestText.status"
-              class="flex min-h-11 cursor-not-allowed items-center gap-3
-                rounded-lg px-4 py-4 text-[13px] text-white opacity-100
-                max-[768px]:py-3
-                max-[480px]:px-3 max-[414px]:gap-2
-                max-[320px]:px-2"
-            >
-              <FontAwesomeIcon
-                :icon="faChartLine"
-                class="w-5 shrink-0 text-slate-400"
-              />
-
-              <span class="inline-flex min-w-0 flex-1 items-center gap-1 text-slate-400">
-                <span class="min-w-0 whitespace-normal break-words">
-                  {{ backtestText.title }}
-                </span>
-
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  class="h-2.5 w-2.5 self-start"
-                >
-                  <path
-                    d="M3 9 9 3M3 3h6v6"
-                    stroke="currentColor"
-                    stroke-width="1.25"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </span>
-
-              <span
-                class="ml-auto rounded-sm border border-amber-400/20
-                  bg-amber-400/10 px-2 py-1 text-[10px]
-                  leading-none font-medium text-amber-200"
-              >
-                {{ backtestText.status }}
-              </span>
-            </button>
           </template>
         </nav>
 
@@ -441,7 +345,6 @@
 
 <script setup>
 import {
-  computed,
   onMounted,
   onUnmounted,
   ref,
@@ -473,7 +376,6 @@ import {
   faRightToBracket,
   faHandshake,
   faBoltLightning,
-  faChartLine,
 } from '@fortawesome/free-solid-svg-icons'
 
 const route = useRoute()
@@ -483,11 +385,6 @@ const auth = useAuthStore()
 const { t, locale: language } = useI18n({
   useScope: 'global',
 })
-
-const backtestText = computed(() => ({
-  title: t('nav.backtestTools'),
-  status: t('nav.comingSoon'),
-}))
 
 const joinOpen = ref(false)
 const isMenuOpen = ref(false)
